@@ -17,8 +17,8 @@ trust:
   beta: 1.5          # Contradiction penalty weight
   kappa: 3.0         # Sigmoid sharpness for T_dyn
   eta: 0.4           # Weight between T_prov (eta) and T_dyn (1 - eta)
-  lambda_min: 0.05   # Trust weight when no conflict (clean query)
-  lambda_max: 0.75   # Trust weight under high conflict (poisoned query)
+  lambda_min: 0.02   # Trust weight when no conflict (clean query)
+  lambda_max: 0.78   # Trust weight under high conflict (poisoned query)
 
 attack:
   scenario: "scenario_a"   # scenario_a (untrusted source) | scenario_b (compromised trusted source)

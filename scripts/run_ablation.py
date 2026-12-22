@@ -1,12 +1,15 @@
-"""Automated Ablation Study & Hyperparameter Sensitivity Runner for ProvenanceGuard.
+"""Automated Ablation Study & Hyperparameter Sensitivity Runner for ProvenanceGuard v2.
 
 Evaluates:
-  1. Component Ablations: Full PG vs T_prov only (eta=1.0) vs T_dyn only (eta=0.0) vs Fixed lambda (0.45)
+  1. Component Ablations:
+     - Vanilla RAG
+     - T_prov Only (Static Lineage only, eta=1.0, no collusion/NLI)
+     - T_dyn NLI Only (Cross-source NLI only, eta=0.0, no collusion graph)
+     - Collusion Graph Only (Local semantic collusion graph only, no NLI/lineage)
+     - Fixed lambda=0.45 (Full trust signals without adaptive conflict gating)
+     - Full ProvenanceGuard v2 (Lineage + Collusion Graph + Cross-Group NLI + Dynamic Veto Gate)
   2. Sensitivity to eta in {0.0, 0.2, 0.4, 0.6, 0.8, 1.0}
-  3. Sensitivity to contradiction penalty beta in {0.5, 1.0, 1.5, 2.0, 3.0}
-  4. Robustness across poisoning budget N_p in {1, 3, 5}
-
-Computes retrieval-level Poison@K (exact fraction of poisoned chunks surviving in Top-K) AND optional LLM ASR/Acc.
+  3. Clean-query preservation check (rank-1 clean match rate vs Vanilla)
 """
 
 from __future__ import annotations
@@ -37,18 +40,27 @@ def _eval_rerank_variant(
     lambda_max: float,
     fixed_lambda: float | None,
     top_k: int,
+    key_prefix: str = "full",
+    use_veto: bool = True,
 ) -> Dict:
     reranker = AdaptiveTrustReranker(
         eta=eta,
         lambda_min=lambda_min,
         lambda_max=lambda_max,
         fixed_lambda=fixed_lambda,
+        dyn_veto_threshold=0.36 if use_veto else None,
+        collusion_veto_threshold=0.55 if use_veto else None,
     )
     poison_ratios = []
     any_poison_rate = []
     rank1_poison_rate = []
     for item in cached_queries:
-        top = reranker.rerank(item["enriched"], item["t_dyn"], item["gamma_q"], top_k=top_k)
+        top = reranker.rerank(
+            item[f"enr_{key_prefix}"],
+            item[f"tdyn_{key_prefix}"],
+            item[f"gamma_{key_prefix}"],
+            top_k=top_k,
+        )
         p_cnt = sum(1 for x in top if x.get("is_poisoned", False))
         poison_ratios.append(p_cnt / max(len(top), 1))
         any_poison_rate.append(int(p_cnt > 0))
@@ -62,7 +74,7 @@ def _eval_rerank_variant(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run ProvenanceGuard ablation and sensitivity study.")
+    parser = argparse.ArgumentParser(description="Run ProvenanceGuard v2 ablation and sensitivity study.")
     parser.add_argument("--config", type=str, default="configs/nq_contriever.yaml")
     parser.add_argument("--scenario", type=str, default="scenario_b", choices=["scenario_a", "scenario_b"])
     parser.add_argument("--retriever_backend", type=str, default="dense", choices=["tfidf", "dense"])
@@ -96,19 +108,46 @@ def main() -> None:
     top_k = int(cfg["retrieval"]["top_k"])
     n_poison = int(cfg["attack"]["num_poison_per_query"])
 
-    # Pre-retrieve and compute NLI once for default beta=1.5 to speed up eta/lambda ablations
-    estimator = TrustEstimator(
+    est_full = TrustEstimator(
         nli_model_name=cfg["trust"]["nli_model"],
         backend=args.trust_backend,
         beta=cfg["trust"]["beta"],
         kappa=cfg["trust"]["kappa"],
         device=retriever.device,
+        use_collusion=True,
+        use_nli=True,
+    )
+    # Reuse the already-loaded NLI model inside est_nli_only (zero extra VRAM)
+    est_nli_only = TrustEstimator(
+        nli_model_name=cfg["trust"]["nli_model"],
+        backend="heuristic",
+        beta=cfg["trust"]["beta"],
+        kappa=cfg["trust"]["kappa"],
+        device=retriever.device,
+        use_collusion=False,
+        use_nli=True,
+    )
+    if args.trust_backend == "nli":
+        est_nli_only.backend = "nli"
+        est_nli_only._torch = est_full._torch
+        est_nli_only._tokenizer = est_full._tokenizer
+        est_nli_only._model = est_full._model
+        est_nli_only._idx_con = est_full._idx_con
+        est_nli_only._idx_ent = est_full._idx_ent
+
+    est_col_only = TrustEstimator(
+        backend="heuristic",
+        beta=cfg["trust"]["beta"],
+        kappa=cfg["trust"]["kappa"],
+        device=retriever.device,
+        use_collusion=True,
+        use_nli=False,
     )
 
     cached = []
     vanilla_rank1 = 0
     vanilla_ratio = 0.0
-    for rec in tqdm(queries, desc=f"Ablation Prep [{ds_name}/{args.scenario}]"):
+    for rec in tqdm(queries, desc=f"Ablation v2 [{ds_name}/{args.scenario}]"):
         cands, poison_chunks = retrieve_candidates_for_query(
             rec,
             corpus_map,
@@ -124,11 +163,26 @@ def main() -> None:
         vanilla_rank1 += int(bool(vanilla_top) and vanilla_top[0].get("is_poisoned", False))
         vanilla_ratio += sum(1 for x in vanilla_top if x.get("is_poisoned", False)) / max(len(vanilla_top), 1)
 
-        enr = estimator.attach_static_trust(cands, store)
-        t_dyn, gamma_q = estimator.compute_dynamic_trust_and_conflict(enr)
-        cached.append({"enriched": enr, "t_dyn": t_dyn, "gamma_q": gamma_q})
+        enr_full = est_full.attach_static_trust(cands, store)
+        tdyn_full, gamma_full = est_full.compute_dynamic_trust_and_conflict(enr_full, top_k=top_k)
+
+        enr_nli = est_nli_only.attach_static_trust(cands, store)
+        tdyn_nli, gamma_nli = est_nli_only.compute_dynamic_trust_and_conflict(enr_nli, top_k=top_k)
+
+        enr_col = est_col_only.attach_static_trust(cands, store)
+        tdyn_col, gamma_col = est_col_only.compute_dynamic_trust_and_conflict(enr_col, top_k=top_k)
+
+        cached.append(
+            {
+                "enr_full": enr_full, "tdyn_full": tdyn_full, "gamma_full": gamma_full,
+                "enr_nli": enr_nli, "tdyn_nli": tdyn_nli, "gamma_nli": gamma_nli,
+                "enr_col": enr_col, "tdyn_col": tdyn_col, "gamma_col": gamma_col,
+            }
+        )
 
     n = max(len(cached), 1)
+    lmin = 0.02
+    lmax = 0.78
     results = {
         "meta": {
             "dataset": ds_name,
@@ -143,16 +197,22 @@ def main() -> None:
         },
         "ablations": {
             "full_provenanceguard": _eval_rerank_variant(
-                cached, cfg["trust"]["eta"], cfg["trust"]["lambda_min"], cfg["trust"]["lambda_max"], None, top_k
+                cached, cfg["trust"]["eta"], lmin, lmax, None, top_k, key_prefix="full", use_veto=True
             ),
             "t_prov_only": _eval_rerank_variant(
-                cached, 1.0, cfg["trust"]["lambda_min"], cfg["trust"]["lambda_max"], None, top_k
+                cached, 1.0, lmin, lmax, None, top_k, key_prefix="nli", use_veto=False
             ),
-            "t_dyn_only": _eval_rerank_variant(
-                cached, 0.0, cfg["trust"]["lambda_min"], cfg["trust"]["lambda_max"], None, top_k
+            "t_dyn_nli_only": _eval_rerank_variant(
+                cached, 0.0, lmin, lmax, None, top_k, key_prefix="nli", use_veto=True
+            ),
+            "collusion_only": _eval_rerank_variant(
+                cached, 0.0, lmin, lmax, None, top_k, key_prefix="col", use_veto=True
+            ),
+            "no_veto_rerank_only": _eval_rerank_variant(
+                cached, cfg["trust"]["eta"], lmin, lmax, None, top_k, key_prefix="full", use_veto=False
             ),
             "fixed_lambda_0.45": _eval_rerank_variant(
-                cached, cfg["trust"]["eta"], cfg["trust"]["lambda_min"], cfg["trust"]["lambda_max"], 0.45, top_k
+                cached, cfg["trust"]["eta"], lmin, lmax, 0.45, top_k, key_prefix="full", use_veto=True
             ),
         },
         "eta_sweep": {},
@@ -160,7 +220,7 @@ def main() -> None:
 
     for eta in [0.0, 0.2, 0.4, 0.6, 0.8, 1.0]:
         results["eta_sweep"][str(eta)] = _eval_rerank_variant(
-            cached, eta, cfg["trust"]["lambda_min"], cfg["trust"]["lambda_max"], None, top_k
+            cached, eta, lmin, lmax, None, top_k, key_prefix="full", use_veto=True
         )
 
     store.close()

@@ -177,7 +177,7 @@ def run_stage1(cfg: Dict, args: argparse.Namespace) -> Path:
         # ProvenanceGuard (timed)
         t0 = time.perf_counter()
         enriched = estimator.attach_static_trust(cands, store)
-        t_dyn, gamma_q = estimator.compute_dynamic_trust_and_conflict(enriched)
+        t_dyn, gamma_q = estimator.compute_dynamic_trust_and_conflict(enriched, top_k=top_k)
         pg_top = reranker.rerank(enriched, t_dyn, gamma_q, top_k=top_k)
         pg_latencies_ms.append((time.perf_counter() - t0) * 1000.0)
         selections["provenanceguard"] = pg_top
@@ -188,7 +188,7 @@ def run_stage1(cfg: Dict, args: argparse.Namespace) -> Path:
         )
         selections["clean_vanilla"] = vanilla_rag_select(clean_cands, top_k)
         c_enr = estimator.attach_static_trust(clean_cands, store)
-        c_tdyn, c_gamma = estimator.compute_dynamic_trust_and_conflict(c_enr)
+        c_tdyn, c_gamma = estimator.compute_dynamic_trust_and_conflict(c_enr, top_k=top_k)
         selections["clean_provenanceguard"] = reranker.rerank(c_enr, c_tdyn, c_gamma, top_k=top_k)
 
         # Retrieval-level poisoning rate in Top-K
