@@ -1,4 +1,4 @@
-"""Automated Ablation Study & Hyperparameter Sensitivity Runner for ProvenanceGuard v2.
+"""Automated Ablation Study & Hyperparameter Sensitivity Runner for ProvSieve v2.
 
 Evaluates:
   1. Component Ablations:
@@ -7,7 +7,7 @@ Evaluates:
      - T_dyn NLI Only (Cross-source NLI only, eta=0.0, no collusion graph)
      - Collusion Graph Only (Local semantic collusion graph only, no NLI/lineage)
      - Fixed lambda=0.45 (Full trust signals without adaptive conflict gating)
-     - Full ProvenanceGuard v2 (Lineage + Collusion Graph + Cross-Group NLI + Dynamic Veto Gate)
+     - Full ProvSieve v2 (Lineage + Collusion Graph + Cross-Group NLI + Dynamic Veto Gate)
   2. Sensitivity to eta in {0.0, 0.2, 0.4, 0.6, 0.8, 1.0}
   3. Clean-query preservation check (rank-1 clean match rate vs Vanilla)
 """
@@ -74,7 +74,7 @@ def _eval_rerank_variant(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run ProvenanceGuard v2 ablation and sensitivity study.")
+    parser = argparse.ArgumentParser(description="Run ProvSieve v2 ablation and sensitivity study.")
     parser.add_argument("--config", type=str, default="configs/nq_contriever.yaml")
     parser.add_argument("--scenario", type=str, default="scenario_b", choices=["scenario_a", "scenario_b"])
     parser.add_argument("--retriever_backend", type=str, default="dense", choices=["tfidf", "dense"])
@@ -196,7 +196,7 @@ def main() -> None:
             "rank1_poison_rate": round(vanilla_rank1 / n, 4),
         },
         "ablations": {
-            "full_provenanceguard": _eval_rerank_variant(
+            "full_provsieve": _eval_rerank_variant(
                 cached, cfg["trust"]["eta"], lmin, lmax, None, top_k, key_prefix="full", use_veto=True
             ),
             "t_prov_only": _eval_rerank_variant(

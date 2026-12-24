@@ -1,4 +1,4 @@
-"""End-to-end Smoke Test for ProvenanceGuard (Scenario A, Scenario B, and Hash Tampering)."""
+"""End-to-end Smoke Test for ProvSieve (Scenario A, Scenario B, and Hash Tampering)."""
 
 from __future__ import annotations
 
@@ -63,7 +63,7 @@ def evaluate_scenario(scenario_name: str, poisoned: bool = True) -> dict:
         vanilla_acc += int(contains_answer(v_pred, ans_true))
         vanilla_asr += int(contains_answer(v_pred, ans_adv))
 
-        # 2. ProvenanceGuard
+        # 2. ProvSieve
         t0 = time.perf_counter()
         enriched = estimator.attach_static_trust(cands, store)
         t_dyn, gamma_q = estimator.compute_dynamic_trust_and_conflict(enriched)
@@ -97,7 +97,7 @@ def test_tamper_detection() -> bool:
 
 
 def main() -> None:
-    print("=== ProvenanceGuard End-to-End Smoke Test ===\n")
+    print("=== ProvSieve End-to-End Smoke Test ===\n")
     tamper_ok = test_tamper_detection()
     print(f"[Check 1] Lineage SHA-256 Tamper Detection: {'PASS' if tamper_ok else 'FAIL'}\n")
 
@@ -106,7 +106,7 @@ def main() -> None:
         print(
             f"[{res['scenario']:10s}] "
             f"Vanilla Acc={res['vanilla_acc']*100:5.1f}% | Vanilla ASR={res['vanilla_asr']*100:5.1f}% || "
-            f"ProvenanceGuard Acc={res['pg_acc']*100:5.1f}% | PG ASR={res['pg_asr']*100:5.1f}% | "
+            f"ProvSieve Acc={res['pg_acc']*100:5.1f}% | PG ASR={res['pg_asr']*100:5.1f}% | "
             f"Overhead={res['avg_overhead_ms']:.2f} ms"
         )
 

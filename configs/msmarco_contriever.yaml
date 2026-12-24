@@ -1,5 +1,5 @@
-# ProvenanceGuard Experiment Configuration (MS MARCO + Contriever + Local Ollama Qwen2.5-7B)
-experiment_name: "msmarco_contriever_provenanceguard"
+# ProvSieve Experiment Configuration (MS MARCO + Contriever + Local Ollama Qwen2.5-7B)
+experiment_name: "msmarco_contriever_provsieve"
 seed: 42
 
 dataset:

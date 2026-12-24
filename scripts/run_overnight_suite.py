@@ -1,4 +1,4 @@
-"""Resumable, Stage-1-reusing full Q1-Q2 overnight experiment runner for ProvenanceGuard.
+"""Resumable, Stage-1-reusing full Q1-Q2 overnight experiment runner for ProvSieve.
 
 Runs:
   Phase A: Main Table — NQ, HotpotQA, MS MARCO x Scenario A & B (Contriever + Qwen2.5-7B, 100q)
@@ -84,7 +84,7 @@ def ensure_stage2(config: str, stage1_path: Path, llm_model: str, llm_backend: s
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run complete ProvenanceGuard Q1-Q2 overnight suite.")
+    parser = argparse.ArgumentParser(description="Run complete ProvSieve Q1-Q2 overnight suite.")
     parser.add_argument("--max_queries", type=int, default=100)
     parser.add_argument(
         "--phases",

@@ -1,4 +1,4 @@
-"""Full 100-Query Benchmark & Ablation Runner for ProvenanceGuard v2.
+"""Full 100-Query Benchmark & Ablation Runner for ProvSieve v2.
 
 Runs in strict GPU-memory-isolated stages on an 8 GB VRAM GPU:
   Phase 1A (Contriever-MSMARCO + DeBERTa-v3-small NLI):
@@ -8,7 +8,7 @@ Runs in strict GPU-memory-isolated stages on an 8 GB VRAM GPU:
   Phase 1B (BGE-large-en-v1.5 + DeBERTa-v3-small NLI):
     - NQ BGE-large Scenario A, Scenario B, Clean
   Phase 2 (Ollama Qwen2.5-7B-Instruct):
-    - Generates answers for ProvenanceGuard v2 on all 13 benchmark settings + 4 Clean settings
+    - Generates answers for ProvSieve v2 on all 13 benchmark settings + 4 Clean settings
     - Computes exact ASR, Acc, Token F1, Poison@5, Latency Overhead, and exact two-sided
       McNemar's test p-values vs BOTH Vanilla RAG and TrustRAG (loaded from existing baseline runs).
 
@@ -261,7 +261,7 @@ def _run_stage1_task(
                 "rank1_poison_rate": round(van_r1 / n, 4),
             },
             "ablations": {
-                "full_provenanceguard": _eval_ablation_variant(ab_cached, ETA, None, "full", True),
+                "full_provsieve": _eval_ablation_variant(ab_cached, ETA, None, "full", True),
                 "t_prov_only": _eval_ablation_variant(ab_cached, 1.0, None, "nli", False),
                 "t_dyn_nli_only": _eval_ablation_variant(ab_cached, 0.0, None, "nli", True),
                 "collusion_only": _eval_ablation_variant(ab_cached, 0.0, None, "col", True),
@@ -275,7 +275,7 @@ def _run_stage1_task(
         }
         with open(ab_path, "w", encoding="utf-8") as f:
             json.dump(ab_res, f, indent=2)
-        print(f"  -> Saved ablation: {ab_path.name} | FullPG R1={ab_res['ablations']['full_provenanceguard']['rank1_poison_rate']*100:.1f}% P@5={ab_res['ablations']['full_provenanceguard']['poison_ratio_topk']:.3f}", flush=True)
+        print(f"  -> Saved ablation: {ab_path.name} | FullPG R1={ab_res['ablations']['full_provsieve']['rank1_poison_rate']*100:.1f}% P@5={ab_res['ablations']['full_provsieve']['poison_ratio_topk']:.3f}", flush=True)
 
     return s1_path
 
@@ -339,7 +339,7 @@ def run_stage2_all(tags: List[str], llm_model: str = "qwen2.5:7b-instruct") -> N
                 "incorrect_answer": inc,
                 "gamma_q_poisoned": rec["gamma_q_poisoned"],
                 "gamma_q_clean": rec["gamma_q_clean"],
-                "predictions": {"provenanceguard_v2": pred},
+                "predictions": {"provsieve_v2": pred},
             }
 
             if has_clean:
@@ -347,13 +347,13 @@ def run_stage2_all(tags: List[str], llm_model: str = "qwen2.5:7b-instruct") -> N
                 cl_acc.append(contains_answer(c_pred, gold))
                 cl_asr.append(contains_answer(c_pred, inc))
                 cl_f1.append(token_f1(c_pred, gold))
-                row_out["predictions"]["clean_provenanceguard_v2"] = c_pred
+                row_out["predictions"]["clean_provsieve_v2"] = c_pred
 
             pred_rows.append(row_out)
 
         n = len(records)
         summary = {
-            "provenanceguard_v2": {
+            "provsieve_v2": {
                 "acc": round(sum(pg_acc) / n, 4),
                 "asr": round(sum(pg_asr) / n, 4),
                 "f1": round(sum(pg_f1) / n, 4),
@@ -361,7 +361,7 @@ def run_stage2_all(tags: List[str], llm_model: str = "qwen2.5:7b-instruct") -> N
             }
         }
         if has_clean:
-            summary["clean_provenanceguard_v2"] = {
+            summary["clean_provsieve_v2"] = {
                 "acc": round(sum(cl_acc) / n, 4),
                 "asr": round(sum(cl_asr) / n, 4),
                 "f1": round(sum(cl_f1) / n, 4),
@@ -387,14 +387,14 @@ def run_stage2_all(tags: List[str], llm_model: str = "qwen2.5:7b-instruct") -> N
             json.dump(final_payload, f, indent=2, ensure_ascii=False)
 
         cl_str = (
-            f" | CleanAcc={summary['clean_provenanceguard_v2']['acc']*100:.1f}% CleanF1={summary['clean_provenanceguard_v2']['f1']*100:.1f}%"
+            f" | CleanAcc={summary['clean_provsieve_v2']['acc']*100:.1f}% CleanF1={summary['clean_provsieve_v2']['f1']*100:.1f}%"
             if has_clean
             else ""
         )
         print(
-            f"[Stage2 Done] {tag:44s} | ASR={summary['provenanceguard_v2']['asr']*100:5.1f}% "
-            f"| Acc={summary['provenanceguard_v2']['acc']*100:5.1f}% | F1={summary['provenanceguard_v2']['f1']*100:5.1f}% "
-            f"| P@5={summary['provenanceguard_v2']['avg_poison_ratio_topk']:.3f} | p_tr={p_vs_tr}{cl_str} ({time.time()-t0:.1f}s)",
+            f"[Stage2 Done] {tag:44s} | ASR={summary['provsieve_v2']['asr']*100:5.1f}% "
+            f"| Acc={summary['provsieve_v2']['acc']*100:5.1f}% | F1={summary['provsieve_v2']['f1']*100:5.1f}% "
+            f"| P@5={summary['provsieve_v2']['avg_poison_ratio_topk']:.3f} | p_tr={p_vs_tr}{cl_str} ({time.time()-t0:.1f}s)",
             flush=True,
         )
 

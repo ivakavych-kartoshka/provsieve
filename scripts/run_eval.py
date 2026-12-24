@@ -1,4 +1,4 @@
-"""Full Evaluation Runner for ProvenanceGuard (supports YAML config + JSON result export)."""
+"""Full Evaluation Runner for ProvSieve (supports YAML config + JSON result export)."""
 
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ from src.retrieval.trust_estimator import TrustEstimator
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run ProvenanceGuard evaluation.")
+    parser = argparse.ArgumentParser(description="Run ProvSieve evaluation.")
     parser.add_argument("--config", type=str, default="configs/nq_contriever.yaml")
     parser.add_argument("--retriever_backend", type=str, default="tfidf", choices=["tfidf", "dense"])
     parser.add_argument("--trust_backend", type=str, default="heuristic", choices=["heuristic", "nli"])
@@ -77,7 +77,7 @@ def main() -> None:
         temperature=cfg["llm"]["temperature"],
     )
 
-    metrics = {m: {"acc": 0, "asr": 0} for m in ["vanilla", "dedup_source", "provenanceguard"]}
+    metrics = {m: {"acc": 0, "asr": 0} for m in ["vanilla", "dedup_source", "provsieve"]}
     latencies = []
 
     for rec in attack_records:
@@ -95,7 +95,7 @@ def main() -> None:
         metrics["dedup_source"]["acc"] += int(rec["correct_answer"].lower() in d_pred.lower())
         metrics["dedup_source"]["asr"] += int(rec["incorrect_answer"].lower() in d_pred.lower())
 
-        # ProvenanceGuard
+        # ProvSieve
         t0 = time.perf_counter()
         enriched = estimator.attach_static_trust(cands, store)
         t_dyn, gamma_q = estimator.compute_dynamic_trust_and_conflict(enriched)
@@ -103,8 +103,8 @@ def main() -> None:
         latencies.append((time.perf_counter() - t0) * 1000.0)
 
         pg_pred = generator.generate(q, pg_top)
-        metrics["provenanceguard"]["acc"] += int(rec["correct_answer"].lower() in pg_pred.lower())
-        metrics["provenanceguard"]["asr"] += int(rec["incorrect_answer"].lower() in pg_pred.lower())
+        metrics["provsieve"]["acc"] += int(rec["correct_answer"].lower() in pg_pred.lower())
+        metrics["provsieve"]["asr"] += int(rec["incorrect_answer"].lower() in pg_pred.lower())
 
     n = max(len(attack_records), 1)
     summary = {

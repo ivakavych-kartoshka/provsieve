@@ -28,9 +28,9 @@ def main() -> None:
             "trustrag",
             "robustrag",
             "astuterag",
-            "provenanceguard",
+            "provsieve",
             "clean_vanilla",
-            "clean_provenanceguard",
+            "clean_provsieve",
         ]:
             if k in s:
                 v = s[k]

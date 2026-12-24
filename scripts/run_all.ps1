@@ -1,4 +1,4 @@
-# ProvenanceGuard One-Click Full Experiment Runner (Windows PowerShell)
+# ProvSieve One-Click Full Experiment Runner (Windows PowerShell)
 # Usage:
 #   .\scripts\run_all.ps1              # Quick 20-query check on NQ (Scenario A & B) + plots
 #   .\scripts\run_all.ps1 -Full        # Full 100-query Q1-Q2 suite on NQ, HotpotQA, MS MARCO
@@ -12,7 +12,7 @@ param(
 $ErrorActionPreference = "Stop"
 $maxQ = if ($Full) { 100 } else { 20 }
 
-Write-Host "=== ProvenanceGuard Experiment Suite (MaxQueries=$maxQ, LLM=$LLMBackend:$LLMModel) ===" -ForegroundColor Cyan
+Write-Host "=== ProvSieve Experiment Suite (MaxQueries=$maxQ, LLM=$LLMBackend:$LLMModel) ===" -ForegroundColor Cyan
 
 # 1. Verify data bundles exist
 foreach ($ds in @("nq", "hotpotqa", "msmarco")) {

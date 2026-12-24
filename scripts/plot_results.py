@@ -33,7 +33,7 @@ def plot_benchmark_bars(result_file: Path, out_dir: Path) -> None:
     meta = data["meta"]
     summary = data["summary"]
     methods = [m for m in summary.keys() if not m.startswith("clean_")]
-    labels = [m.replace("_", " ").title().replace("Provenanceguard", "ProvenanceGuard") for m in methods]
+    labels = [m.replace("_", " ").title().replace("Provenanceguard", "ProvSieve") for m in methods]
     asr = [summary[m]["asr"] * 100.0 for m in methods]
     acc = [summary[m]["acc"] * 100.0 for m in methods]
 
@@ -86,13 +86,13 @@ def plot_ablation(ablation_file: Path, out_dir: Path) -> None:
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.2, 3.8))
 
     # Left: Component Ablation
-    names = ["Vanilla RAG", "T_prov Only", "T_dyn Only", "Fixed λ=0.45", "ProvenanceGuard"]
+    names = ["Vanilla RAG", "T_prov Only", "T_dyn Only", "Fixed λ=0.45", "ProvSieve"]
     vals = [
         data["vanilla_baseline"]["rank1_poison_rate"] * 100.0,
         ab["t_prov_only"]["rank1_poison_rate"] * 100.0,
         ab["t_dyn_only"]["rank1_poison_rate"] * 100.0,
         ab["fixed_lambda_0.45"]["rank1_poison_rate"] * 100.0,
-        ab["full_provenanceguard"]["rank1_poison_rate"] * 100.0,
+        ab["full_provsieve"]["rank1_poison_rate"] * 100.0,
     ]
     colors = ["#8d99ae", "#e09f3e", "#2a9d8f", "#457b9d", "#184e77"]
     bars = ax1.bar(names, vals, color=colors, edgecolor="black", linewidth=0.6)
@@ -126,7 +126,7 @@ def plot_ablation(ablation_file: Path, out_dir: Path) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Plot ProvenanceGuard results.")
+    parser = argparse.ArgumentParser(description="Plot ProvSieve results.")
     parser.add_argument("--results_dir", type=str, default="results")
     parser.add_argument("--out_dir", type=str, default="figures")
     args = parser.parse_args()

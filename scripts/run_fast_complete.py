@@ -1,4 +1,4 @@
-"""Fast, resumable completion runner for all Q1-Q2 ProvenanceGuard tables & figures."""
+"""Fast, resumable completion runner for all Q1-Q2 ProvSieve tables & figures."""
 
 from __future__ import annotations
 
@@ -92,7 +92,7 @@ def main() -> None:
                 f"{ds}_contriever_{sc}_np3_pgfull",
                 sc,
                 "qwen2.5:7b-instruct",
-                ["vanilla", "provenanceguard"],
+                ["vanilla", "provsieve"],
                 max_queries=q,
             )
 
@@ -107,7 +107,7 @@ def main() -> None:
                 f"{ds}_contriever_{sc}_np3_full",
                 sc,
                 "qwen2.5:7b-instruct",
-                ["vanilla", "dedup_source", "ppl_filter", "trustrag", "provenanceguard"],
+                ["vanilla", "dedup_source", "ppl_filter", "trustrag", "provsieve"],
                 max_queries=q,
             )
 
@@ -143,7 +143,7 @@ def main() -> None:
                     s1_tag,
                     sc,
                     llm,
-                    ["vanilla", "dedup_source", "trustrag", "provenanceguard"],
+                    ["vanilla", "dedup_source", "trustrag", "provsieve"],
                     max_queries=q,
                     reuse_stage1_tag=s1_tag,
                 )
@@ -156,7 +156,7 @@ def main() -> None:
                 f"nq_bge_{sc}_np3",
                 sc,
                 "qwen2.5:7b-instruct",
-                ["vanilla", "trustrag", "provenanceguard"],
+                ["vanilla", "trustrag", "provsieve"],
                 max_queries=q,
             )
         # Adaptive Attacks + Corpus Poisoning + Poisoning Budget Np=1, 5 on NQ
@@ -172,7 +172,7 @@ def main() -> None:
                 f"nq_contriever_scenario_a_{atk}_np{np_val}",
                 "scenario_a",
                 "qwen2.5:7b-instruct",
-                ["vanilla", "trustrag", "provenanceguard"],
+                ["vanilla", "trustrag", "provsieve"],
                 attack_type=atk,
                 num_poison=np_val,
                 max_queries=q,

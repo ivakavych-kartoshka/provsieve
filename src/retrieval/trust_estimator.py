@@ -1,4 +1,4 @@
-"""Module 2: ProvenanceGuard v2 Trust Estimator.
+"""Module 2: ProvSieve v2 Trust Estimator.
 
 Combines three orthogonal, training-free signals (zero extra LLM or retriever calls):
   1. Verifiable Static Provenance Trust T_prov(c): SHA-256 chain integrity, source prior, age stability.

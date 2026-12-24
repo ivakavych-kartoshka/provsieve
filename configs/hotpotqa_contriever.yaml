@@ -1,5 +1,5 @@
-# ProvenanceGuard Experiment Configuration (HotpotQA + Contriever + Local Ollama Qwen2.5-7B)
-experiment_name: "hotpotqa_contriever_provenanceguard"
+# ProvSieve Experiment Configuration (HotpotQA + Contriever + Local Ollama Qwen2.5-7B)
+experiment_name: "hotpotqa_contriever_provsieve"
 seed: 42
 
 dataset:

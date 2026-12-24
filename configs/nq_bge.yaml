@@ -1,5 +1,5 @@
-# ProvenanceGuard Experiment Configuration (NQ + BGE-large-en-v1.5 Generalization Check)
-experiment_name: "nq_bge_provenanceguard"
+# ProvSieve Experiment Configuration (NQ + BGE-large-en-v1.5 Generalization Check)
+experiment_name: "nq_bge_provsieve"
 seed: 42
 
 dataset:

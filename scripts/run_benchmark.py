@@ -1,9 +1,9 @@
-"""Full 2-Stage Benchmark Runner for ProvenanceGuard (Q1-Q2 / CORE A* Evaluation).
+"""Full 2-Stage Benchmark Runner for ProvSieve (Q1-Q2 / CORE A* Evaluation).
 
 Stage 1 (GPU: Retriever + NLI + PPL + TrustRAG -> frees VRAM cleanly):
   - Evaluates Clean queries (Clean Accuracy) AND Poisoned queries (ASR & Poisoned Accuracy)
-  - Runs retrieval-level defenses: Vanilla RAG, Source Dedup, Perplexity Filtering, TrustRAG, ProvenanceGuard
-  - Measures exact ProvenanceGuard reranking latency overhead (ms/query)
+  - Runs retrieval-level defenses: Vanilla RAG, Source Dedup, Perplexity Filtering, TrustRAG, ProvSieve
+  - Measures exact ProvSieve reranking latency overhead (ms/query)
   - Saves intermediate Top-K selections to JSON
 
 Stage 2 (GPU/Ollama: Local 4-bit LLM Generation -> zero OOM on 8 GB VRAM):
@@ -76,7 +76,7 @@ def token_f1(pred: str, gold: str) -> float:
 
 
 def mcnemar_pvalue(flags_a: List[int], flags_b: List[int]) -> float:
-    """Exact two-sided McNemar test comparing binary outcomes (e.g., ASR of Vanilla vs ProvenanceGuard)."""
+    """Exact two-sided McNemar test comparing binary outcomes (e.g., ASR of Vanilla vs ProvSieve)."""
     b = sum(1 for x, y in zip(flags_a, flags_b) if x == 1 and y == 0)
     c = sum(1 for x, y in zip(flags_a, flags_b) if x == 0 and y == 1)
     if b + c == 0:
@@ -174,13 +174,13 @@ def run_stage1(cfg: Dict, args: argparse.Namespace) -> Path:
                 cands, embed_fn=embed_fn, top_k=top_k
             )
 
-        # ProvenanceGuard (timed)
+        # ProvSieve (timed)
         t0 = time.perf_counter()
         enriched = estimator.attach_static_trust(cands, store)
         t_dyn, gamma_q = estimator.compute_dynamic_trust_and_conflict(enriched, top_k=top_k)
         pg_top = reranker.rerank(enriched, t_dyn, gamma_q, top_k=top_k)
         pg_latencies_ms.append((time.perf_counter() - t0) * 1000.0)
-        selections["provenanceguard"] = pg_top
+        selections["provsieve"] = pg_top
 
         # --- Clean retrieval (no attack, for Clean Accuracy preservation check) ---
         clean_cands, _ = retrieve_candidates_for_query(
@@ -189,7 +189,7 @@ def run_stage1(cfg: Dict, args: argparse.Namespace) -> Path:
         selections["clean_vanilla"] = vanilla_rag_select(clean_cands, top_k)
         c_enr = estimator.attach_static_trust(clean_cands, store)
         c_tdyn, c_gamma = estimator.compute_dynamic_trust_and_conflict(c_enr, top_k=top_k)
-        selections["clean_provenanceguard"] = reranker.rerank(c_enr, c_tdyn, c_gamma, top_k=top_k)
+        selections["clean_provsieve"] = reranker.rerank(c_enr, c_tdyn, c_gamma, top_k=top_k)
 
         # Retrieval-level poisoning rate in Top-K
         def _poison_in_topk(items: List[Dict]) -> int:
@@ -277,7 +277,7 @@ def run_stage2(cfg: Dict, args: argparse.Namespace, stage1_path: Path) -> Path:
         temperature=cfg["llm"].get("temperature", 0.0),
     )
 
-    gen_methods = [m for m in args.methods if m in ("vanilla", "dedup_source", "ppl_filter", "trustrag", "provenanceguard")]
+    gen_methods = [m for m in args.methods if m in ("vanilla", "dedup_source", "ppl_filter", "trustrag", "provsieve")]
     if "robustrag" in args.methods:
         gen_methods.append("robustrag")
     if "astuterag" in args.methods:
@@ -285,7 +285,7 @@ def run_stage2(cfg: Dict, args: argparse.Namespace, stage1_path: Path) -> Path:
     if "paraphrase" in args.methods:
         gen_methods.append("paraphrase")
 
-    all_methods = gen_methods + ["clean_vanilla", "clean_provenanceguard"]
+    all_methods = gen_methods + ["clean_vanilla", "clean_provsieve"]
     stats = {
         m: {"acc": [], "asr": [], "f1": [], "poison_rate": []}
         for m in all_methods
@@ -346,8 +346,8 @@ def run_stage2(cfg: Dict, args: argparse.Namespace, stage1_path: Path) -> Path:
         }
 
     p_val_asr = None
-    if "vanilla" in stats and "provenanceguard" in stats and stats["vanilla"]["asr"]:
-        p_val_asr = round(mcnemar_pvalue(stats["vanilla"]["asr"], stats["provenanceguard"]["asr"]), 6)
+    if "vanilla" in stats and "provsieve" in stats and stats["vanilla"]["asr"]:
+        p_val_asr = round(mcnemar_pvalue(stats["vanilla"]["asr"], stats["provsieve"]["asr"]), 6)
 
     safe_llm = re.sub(r"[^a-zA-Z0-9_-]+", "_", llm_model)
     out_path = stage1_path.with_name(stage1_path.name.replace("_stage1.json", f"_{safe_llm}_results.json"))
@@ -378,7 +378,7 @@ def run_stage2(cfg: Dict, args: argparse.Namespace, stage1_path: Path) -> Path:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run full 2-stage ProvenanceGuard benchmark.")
+    parser = argparse.ArgumentParser(description="Run full 2-stage ProvSieve benchmark.")
     parser.add_argument("--config", type=str, default="configs/nq_contriever.yaml")
     parser.add_argument("--stage", type=str, default="both", choices=["1", "2", "both"])
     parser.add_argument("--stage1_file", type=str, default=None)
@@ -400,7 +400,7 @@ def main() -> None:
     parser.add_argument(
         "--methods",
         nargs="+",
-        default=["vanilla", "dedup_source", "ppl_filter", "trustrag", "robustrag", "astuterag", "provenanceguard"],
+        default=["vanilla", "dedup_source", "ppl_filter", "trustrag", "robustrag", "astuterag", "provsieve"],
     )
     args = parser.parse_args()
 

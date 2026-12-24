@@ -1,6 +1,6 @@
-# ProvenanceGuard
+# ProvSieve
 
-**ProvenanceGuard: Trust-Aware Data Lineage and Poisoning-Resilient Retrieval for Retrieval-Augmented Generation**
+**ProvSieve: Trust-Aware Data Lineage and Poisoning-Resilient Retrieval for Retrieval-Augmented Generation**
 
 A training-free, plug-and-play defense framework that protects RAG systems against corpus poisoning (e.g., *PoisonedRAG*, *Corpus Poisoning*, and *Adaptive Attacks*) by combining:
 1. **Chunk-Level Verifiable Lineage Graph** (`src/ingestion/lineage_store.py`)
