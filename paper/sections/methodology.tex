@@ -26,10 +26,10 @@ where $[\tau_{\text{emb}}^{\min}, \tau_{\text{emb}}^{\max}]$ bounds the threshol
 
 For each group $G_k$ of size $m = |G_k| \ge 2$, we compute its mean intra-group cosine similarity $\bar{s}_{\text{intra}}(G_k)$, isolation margin $\Delta_{\text{iso}}(G_k) = \bar{s}_{\text{intra}}(G_k) - \bar{s}_{\text{inter}}(G_k)$ over $C_q \setminus G_k$, and analogous lexical cohesion $\bar{l}_{\text{intra}}(G_k)$ and isolation $\Delta_l(G_k)$. Let $h_{\text{top}}(G_k) = |\{i \in G_k : i \le K\}|$ be its count in the initial Top-$K$ retrieval ranks, $r_{\text{spike}}(G_k) = \max(0, \bar{r}(G_k) - \text{median}_j(r_j))$ be its retrieval-score spike above the query median, and $f_{\text{src}}(G_k) = \max_s |\{i \in G_k : \text{src}(c_i) = s\}|$ be its peak source multiplicity. We define same-source flooding $\psi_{\text{flood}}(G_k) \in [0, 1]$ (maximal when $f_{\text{src}}(G_k) \ge 2$ inside Top-$K$, reduced when outside Top-$K$, and $0$ when all members come from distinct sources) and low-provenance cloning $\psi_{\text{prov}}(G_k) = \text{clip}((\tau_{\text{prov}}^{\text{low}} - \bar{T}_{\text{prov}}(G_k))/\Delta_{\text{prov}}, 0, 1)$, where $\bar{T}_{\text{prov}}(G_k) = \frac{1}{m}\sum_{i \in G_k} T_{\text{prov}}(c_i)$. The geometric cohesion-isolation score is:
 \begin{align}
-g_{\text{core}}(G_k) &= \max\!\left(\text{clip}\!\left(\frac{\bar{s}_{\text{intra}}(G_k) - \max(\tau_{\text{coh}}, q_{75,S}+\delta_q)}{\Delta_s}\right)\text{clip}\!\left(\frac{\Delta_{\text{iso}}(G_k) - \tau_{\text{iso}}}{\Delta_{\text{iso}}^{\text{scale}}}\right), \right. \nonumber \\
-&\qquad\qquad \left. \omega_{\text{lex}}\,\text{clip}\!\left(\frac{\bar{l}_{\text{intra}}(G_k) - \tau_{\text{lex}}^{\text{coh}}}{\Delta_{l,\text{coh}}}\right)\text{clip}\!\left(\frac{\Delta_l(G_k) - \tau_{l,\text{iso}}}{\Delta_{l,\text{iso}}}\right)\right), \\
-P_{\text{geom}}(G_k) &= \text{clip}\!\left(\rho(h_{\text{top}}(G_k))\,g_{\text{core}}(G_k) \right. \nonumber \\
-&\qquad\qquad \left. + \mathbb{I}[g_{\text{core}}(G_k) > \tau_{\text{core}}]\big(\min(\delta_{\text{spike}}, k_{\text{spike}}\,r_{\text{spike}}(G_k)) + \delta_{\text{flood}}\,\psi_{\text{flood}}(G_k)\big),\; 0,\; 1\right),
+g_{\text{core}}(G_k) &= \max\!\Big(\text{clip}\!\Big(\tfrac{\bar{s}_{\text{intra}}(G_k) - \max(\tau_{\text{coh}}, q_{75,S}+\delta_q)}{\Delta_s}\Big)\,\text{clip}\!\Big(\tfrac{\Delta_{\text{iso}}(G_k) - \tau_{\text{iso}}}{\Delta_{\text{iso}}^{\text{scale}}}\Big), \nonumber \\
+&\qquad \omega_{\text{lex}}\,\text{clip}\!\Big(\tfrac{\bar{l}_{\text{intra}}(G_k) - \tau_{\text{lex}}^{\text{coh}}}{\Delta_{l,\text{coh}}}\Big)\,\text{clip}\!\Big(\tfrac{\Delta_l(G_k) - \tau_{l,\text{iso}}}{\Delta_{l,\text{iso}}}\Big)\Big), \\
+P_{\text{geom}}(G_k) &= \text{clip}\!\Big(\rho(h_{\text{top}}(G_k))\,g_{\text{core}}(G_k) + \mathbb{I}[g_{\text{core}}(G_k) > \tau_{\text{core}}] \nonumber \\
+&\qquad \cdot\big(\min(\delta_{\text{spike}}, k_{\text{spike}}\,r_{\text{spike}}(G_k)) + \delta_{\text{flood}}\,\psi_{\text{flood}}(G_k)\big),\; 0,\; 1\Big),
 \end{align}
 where $\text{clip}(\cdot)$ bounds values to $[0,1]$. Intuitively, $g_{\text{core}}(G_k)$ requires a group to be both internally tight and isolated from the remaining candidates (either in embedding space or in weighted lexical space), while $P_{\text{geom}}(G_k)$ scales this score by Top-$K$ concentration $\rho(h_{\text{top}})$ and adds bounded boosts for score spikes and same-source flooding. To avoid penalizing legitimate multi-source agreement (distinct established sources supporting the same fact), we gate $P_{\text{geom}}(G_k)$ by observable attack signals:
 \begin{equation}
@@ -42,7 +42,7 @@ For each chunk $c_i$, its \textbf{independent voter set} requires both a differe
 \begin{equation}
 \mathcal{I}^*(c_i) = \{ c_j \in C_q \mid \text{src}(c_j) \neq \text{src}(c_i) \;\land\; g(c_j) \neq g(c_i) \}.
 \end{equation}
-Using a lightweight cross-encoder NLI model (\nolinkurl{cross-encoder/nli-deberta-v3-small}~\cite{he2023debertav3}), we compute entailment $P_{\text{ent}}(c_j, c_i)$ and contradiction $P_{\text{con}}(c_j, c_i)$ probabilities across all pairs $(c_j, c_i)$ with $c_j \in \mathcal{I}^*(c_i)$.
+Using a lightweight DeBERTa-v3 cross-encoder NLI model~\cite{he2023debertav3} (specified in Section~5), we compute entailment $P_{\text{ent}}(c_j, c_i)$ and contradiction $P_{\text{con}}(c_j, c_i)$ probabilities across all pairs $(c_j, c_i)$ with $c_j \in \mathcal{I}^*(c_i)$.
 
 To prevent neutral background passages from diluting factual contradictions, and to stop compromised Scenario~B clones from voting down clean passages, each voter $c_j$ receives a collusion-discounted non-neutrality weight (with stability constant $\epsilon > 0$ and weight floor $w_{\min} > 0$):
 \begin{equation}
@@ -68,7 +68,7 @@ Let $C_q^{(K)} = \{c_1, \dots, c_K\}$ denote the initial Top-$K$ focus set order
 \begin{align}
 \gamma_{\text{prov}} &= \max_{c_i \in C_q^{(K)}} \frac{\max(0, \tau_{\text{trust}} - T_{\text{prov}}(c_i))}{\tau_{\text{trust}}}, \quad
 \gamma_{\text{col}} = \max_{c_i \in C_q^{(K)}} P_{\text{col}}(c_i), \\
-\gamma_{\text{flood-nli}} &= \max_{c_i \in \mathcal{F}_q} \min\!\left(1, \frac{\text{freq}_K(\text{src}(c_i)) - (f_{\text{flood}}-1)}{\Delta_f}\right) \cdot \min\!\left(1, \frac{\tau_{\text{nli}}^{\text{hi}} - T_{\text{dyn}}^{\text{nli}}(c_i \mid q)}{\Delta_{\text{nli}}}\right),
+\gamma_{\text{flood-nli}} &= \max_{c_i \in \mathcal{F}_q} \min\!\Big(1, \tfrac{\text{freq}_K(\text{src}(c_i)) - (f_{\text{flood}}-1)}{\Delta_f}\Big) \cdot \min\!\Big(1, \tfrac{\tau_{\text{nli}}^{\text{hi}} - T_{\text{dyn}}^{\text{nli}}(c_i \mid q)}{\Delta_{\text{nli}}}\Big),
 \end{align}
 where $\mathcal{F}_q = \{c_i \in C_q^{(K)} : \text{freq}_K(\text{src}(c_i)) \ge f_{\text{flood}} \land n_{\text{con}}(c_i) \ge n_{\min} \land T_{\text{dyn}}^{\text{nli}}(c_i \mid q) < \tau_{\text{nli}}^{\text{flood}}\}$ captures flooded sources contradicted by independent voters, with $\gamma_{\text{flood-nli}} = 0$ if $\mathcal{F}_q = \emptyset$. The adaptive trust weight ramps between $\lambda_{\min}$ and $\lambda_{\max}$ above gate threshold $\tau_{\text{gate}}$:
 \begin{equation}

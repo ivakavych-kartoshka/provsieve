@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.10.29)  26 DEC 2026 16:40
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.10.29)  26 DEC 2026 16:41
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1396,24 +1396,8 @@ ith record
  []
 
 [4{C:/Users/Lenovo/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/lm/lm-mathex.e
-nc}] [5]
-Overfull \hbox (75.9315pt too wide) detected at line 33
-[]
- []
-
-
-Overfull \hbox (49.56897pt too wide) in paragraph at lines 44--46
-\T5/lmr/m/n/10 Using a lightweight cross-encoder NLI model ($\T5/lmtt/m/n/10 cr
-oss-[]encoder / nli-[]deberta-[]v3-[]small$ \T5/lmr/m/n/10 [[]]),
- []
-
-[6]
+nc}] [5] [6]
 Overfull \hbox (1.43053pt too wide) detected at line 56
-[]
- []
-
-
-Overfull \hbox (18.08751pt too wide) detected at line 72
 []
  []
 
@@ -1426,57 +1410,61 @@ Underfull \hbox (badness 3168) in paragraph at lines 3--4
 Poi-sone-dRAG [[]] and
  []
 
-[8]
+
 Underfull \hbox (badness 2277) in paragraph at lines 6--7
  []\T5/lmr/bx/n/10 Retrievers, Gen-er-a-tor LLMs, and Pa-ram-e-ter Set-tings.[]
  \T5/lmr/m/n/10 We use
  []
 
-(tables/tab_hyperparams.tex) [9]) (sections/results.tex (tables/tab_main.tex)
+[8] (tables/tab_hyperparams.tex) [9]) (sections/results.tex
+(tables/tab_main.tex)
 <figures/fig_main_datasets.pdf, id=378, 725.29092pt x 272.15274pt>
 File: figures/fig_main_datasets.pdf Graphic file (type pdf)
 <use figures/fig_main_datasets.pdf>
 Package pdftex.def Info: figures/fig_main_datasets.pdf  used on input line 8.
 (pdftex.def)             Requested size: 347.12354pt x 130.24977pt.
-
-[10 <./figures/fig_main_datasets.pdf>] [11]
-(tables/tab_p0_baselines_latency.tex) [12]
+ [10] [11 <./figures/fig_main_datasets.pdf>]
+(tables/tab_p0_baselines_latency.tex)
 Underfull \hbox (badness 1418) in paragraph at lines 30--31
 []\T5/lmr/bx/n/10 ProvSieve vs. TrustRAG-Full (2 LLM Calls): \T5/lmr/m/n/10 On 
 Sce-nario A,
  []
 
-(tables/tab_cross.tex)
+[12] (tables/tab_cross.tex)
 <figures/fig_cross_llm_retriever.pdf, id=522, 727.75153pt x 272.08752pt>
 File: figures/fig_cross_llm_retriever.pdf Graphic file (type pdf)
 <use figures/fig_cross_llm_retriever.pdf>
 Package pdftex.def Info: figures/fig_cross_llm_retriever.pdf  used on input lin
 e 39.
 (pdftex.def)             Requested size: 347.12354pt x 129.78264pt.
- [13] (tables/tab_attacks.tex)
-<figures/fig_attacks_budget.pdf, id=541, 725.29092pt x 272.83533pt>
+ [13 <./figures/fig_cross_llm_retriever.pdf>]
+(tables/tab_attacks.tex)
+<figures/fig_attacks_budget.pdf, id=640, 725.29092pt x 272.83533pt>
 File: figures/fig_attacks_budget.pdf Graphic file (type pdf)
 <use figures/fig_attacks_budget.pdf>
 Package pdftex.def Info: figures/fig_attacks_budget.pdf  used on input line 51.
 
 (pdftex.def)             Requested size: 347.12354pt x 130.57645pt.
- [14 <./figures/fig_cross_llm_retriever.pdf>] (tables/tab_ablation.tex) (tables
-/tab_p0_ablation_asr.tex)
-<figures/fig_ablation_sensitivity.pdf, id=652, 721.43105pt x 310.11859pt>
+ [14 <./figures/fig_attacks_budget.pdf>]
+(tables/tab_ablation.tex) (tables/tab_p0_ablation_asr.tex)
+<figures/fig_ablation_sensitivity.pdf, id=763, 721.43105pt x 310.11859pt>
 File: figures/fig_ablation_sensitivity.pdf Graphic file (type pdf)
 <use figures/fig_ablation_sensitivity.pdf>
 Package pdftex.def Info: figures/fig_ablation_sensitivity.pdf  used on input li
 ne 69.
 (pdftex.def)             Requested size: 347.12354pt x 149.21959pt.
 
-[15 <./figures/fig_attacks_budget.pdf>] [16 <./figures/fig_ablation_sensitivity
-.pdf>] (tables/tab_p0_stress.tex
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [15]
+(tables/tab_p0_stress.tex
 Overfull \hbox (1.32605pt too wide) in alignment at lines 31--31
 [][][][][] 
  []
 
-) [17]) (sections/discussion.tex [18]) (sections/conclusion.tex)
-(main_springer.bbl [19]) [20] (main_springer.aux)
+) [16 <./figures/fig_ablation_sensitivity.pdf>] [17]) (sections/discussion.tex
+[18]) (sections/conclusion.tex) (main_springer.bbl [19]) [20]
+(main_springer.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2025-12-24>
@@ -1523,7 +1511,7 @@ m/lmsy9.pfb><C:/Users/Lenovo/AppData/Local/Programs/MiKTeX/fonts/type1/public/l
 m/lmtt10.pfb><C:/Users/Lenovo/AppData/Local/Programs/MiKTeX/fonts/type1/public/
 lm/lmtt9.pfb><C:/Users/Lenovo/AppData/Local/Programs/MiKTeX/fonts/type1/public/
 amsfonts/symbols/msbm10.pfb>
-Output written on main_springer.pdf (20 pages, 875352 bytes).
+Output written on main_springer.pdf (20 pages, 877709 bytes).
 PDF statistics:
  1177 PDF objects out of 1200 (max. 8388607)
  135 named destinations out of 1000 (max. 500000)
