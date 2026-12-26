@@ -73,7 +73,9 @@
 \@writefile{toc}{\contentsline {subsubsection}{Clean Fast Path and Dual-Veto Filtering.}{8}{section*.7}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {5}Experimental Setup}{8}{section.5}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsubsection}{Datasets and Provenance Pool.}{8}{section*.8}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{Retrievers, Generator LLMs, and Parameter Settings.}{8}{section*.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Retrievers, Generator LLMs, and Disjoint Validation Calibration.}{8}{section*.9}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Hyperparameter calibration on the strictly disjoint NQ validation split ($n=27$): (a) static-dynamic weight $\eta $; (b) cosine edge floor $\tau _{\text  {emb}}^{\min }$; (c) end-to-end Clean Accuracy vs.\ ASR across $\tau _{\text  {gate}}$ using \texttt  {qwen2.5:7b-instruct}.}}{9}{figure.2}\protected@file@percent }
+\newlabel{fig:val_cal}{{2}{9}{Hyperparameter calibration on the strictly disjoint NQ validation split ($n=27$): (a) static-dynamic weight $\eta $; (b) cosine edge floor $\tau _{\text {emb}}^{\min }$; (c) end-to-end Clean Accuracy vs.\ ASR across $\tau _{\text {gate}}$ using \texttt {qwen2.5:7b-instruct}}{figure.2}{}}
 \citation{zou2025poisonedrag}
 \citation{zhong2023corpus}
 \citation{lewis2020rag}
@@ -83,32 +85,28 @@
 \citation{zhou2025trustrag}
 \citation{zhou2025trustrag}
 \citation{shen2025reliabilityrag}
-\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Default ProvSieve hyperparameters fixed across all datasets, retrievers, and LLMs.}}{9}{table.2}\protected@file@percent }
-\newlabel{tab:hyperparams}{{2}{9}{Default ProvSieve hyperparameters fixed across all datasets, retrievers, and LLMs}{table.2}{}}
-\@writefile{toc}{\contentsline {subsubsection}{Attacks and Defense Baselines.}{9}{section*.10}\protected@file@percent }
 \citation{mcnemar1947note}
-\citation{zhou2025trustrag}
-\citation{mcnemar1947note}
-\citation{zhou2025trustrag}
-\citation{mcnemar1947note}
-\citation{lewis2020rag}
-\citation{xiang2024robustrag}
-\citation{wang2024astute}
-\citation{jain2023baseline}
-\citation{zhou2025trustrag}
-\citation{lewis2020rag}
-\citation{jain2023baseline}
-\citation{zhou2025trustrag}
-\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Main defense comparison across \textbf  {NQ}, \textbf  {HotpotQA}, and \textbf  {MS MARCO} ($n=100$ queries each, Contriever-MSMARCO, Qwen2.5-7B-Instruct, $N_p=3$). \textit  {TrustRAG-Cl.} denotes the zero-extra-LLM retrieval clustering stage of~\cite  {zhou2025trustrag}. \textbf  {Bold} marks the best value per column (Astute RAG's verbose multi-claim outputs marked *). All ProvSieve ASR reductions are significant vs.\ Vanilla RAG ($p \le 1.1\times 10^{-16}$) and TrustRAG-Cl.\ ($p \le 1.2\times 10^{-4}$, exact two-sided McNemar's test~\cite  {mcnemar1947note}).}}{10}{table.3}\protected@file@percent }
-\newlabel{tab:main}{{3}{10}{Main defense comparison across \textbf {NQ}, \textbf {HotpotQA}, and \textbf {MS MARCO} ($n=100$ queries each, Contriever-MSMARCO, Qwen2.5-7B-Instruct, $N_p=3$). \textit {TrustRAG-Cl.} denotes the zero-extra-LLM retrieval clustering stage of~\cite {zhou2025trustrag}. \textbf {Bold} marks the best value per column (Astute RAG's verbose multi-claim outputs marked *). All ProvSieve ASR reductions are significant vs.\ Vanilla RAG ($p \le 1.1\times 10^{-16}$) and TrustRAG-Cl.\ ($p \le 1.2\times 10^{-4}$, exact two-sided McNemar's test~\cite {mcnemar1947note})}{table.3}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Default ProvSieve hyperparameters fixed across all datasets, retrievers, and LLMs.}}{10}{table.2}\protected@file@percent }
+\newlabel{tab:hyperparams}{{2}{10}{Default ProvSieve hyperparameters fixed across all datasets, retrievers, and LLMs}{table.2}{}}
+\@writefile{toc}{\contentsline {subsubsection}{Attacks and Defense Baselines.}{10}{section*.10}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsubsection}{Evaluation Metrics and Stress Audits.}{10}{section*.11}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {6}Experimental Results and Analysis}{10}{section.6}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.1}Main Results Across Three Benchmarks}{10}{subsection.6.1}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Main benchmark ASR comparison (with 95\% Wilson intervals) on NQ, HotpotQA, and MS MARCO ($N_p=3$, Contriever-MSMARCO, Qwen2.5-7B-Instruct) under (a) Scenario~A (Untrusted-Source Injection) and (b) Scenario~B (Compromised Trusted Source).}}{11}{figure.2}\protected@file@percent }
-\newlabel{fig:main}{{2}{11}{Main benchmark ASR comparison (with 95\% Wilson intervals) on NQ, HotpotQA, and MS MARCO ($N_p=3$, Contriever-MSMARCO, Qwen2.5-7B-Instruct) under (a) Scenario~A (Untrusted-Source Injection) and (b) Scenario~B (Compromised Trusted Source)}{figure.2}{}}
+\citation{zhou2025trustrag}
+\citation{mcnemar1947note}
+\citation{zhou2025trustrag}
+\citation{mcnemar1947note}
+\citation{lewis2020rag}
+\citation{xiang2024robustrag}
+\citation{wang2024astute}
+\citation{jain2023baseline}
+\citation{zhou2025trustrag}
+\citation{lewis2020rag}
+\citation{jain2023baseline}
+\citation{zhou2025trustrag}
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Main defense comparison across \textbf  {NQ}, \textbf  {HotpotQA}, and \textbf  {MS MARCO} ($n=100$ queries each, Contriever-MSMARCO, Qwen2.5-7B-Instruct, $N_p=3$). \textit  {TrustRAG-Cl.} denotes the zero-extra-LLM retrieval clustering stage of~\cite  {zhou2025trustrag}. \textbf  {Bold} marks the best value per column (Astute RAG's verbose multi-claim outputs marked *). All ProvSieve ASR reductions are significant vs.\ Vanilla RAG ($p \le 1.1\times 10^{-16}$) and TrustRAG-Cl.\ ($p \le 1.2\times 10^{-4}$, exact two-sided McNemar's test~\cite  {mcnemar1947note}).}}{11}{table.3}\protected@file@percent }
+\newlabel{tab:main}{{3}{11}{Main defense comparison across \textbf {NQ}, \textbf {HotpotQA}, and \textbf {MS MARCO} ($n=100$ queries each, Contriever-MSMARCO, Qwen2.5-7B-Instruct, $N_p=3$). \textit {TrustRAG-Cl.} denotes the zero-extra-LLM retrieval clustering stage of~\cite {zhou2025trustrag}. \textbf {Bold} marks the best value per column (Astute RAG's verbose multi-claim outputs marked *). All ProvSieve ASR reductions are significant vs.\ Vanilla RAG ($p \le 1.1\times 10^{-16}$) and TrustRAG-Cl.\ ($p \le 1.2\times 10^{-4}$, exact two-sided McNemar's test~\cite {mcnemar1947note})}{table.3}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {6}Experimental Results and Analysis}{11}{section.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.1}Main Results Across Three Benchmarks}{11}{subsection.6.1}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsubsection}{1. Scenario~A (Untrusted-Source Injection).}{11}{section*.12}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{2. Scenario~B (Compromised Trusted Source).}{11}{section*.13}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{3. Effect of Filtering vs.\ Reranking Alone.}{11}{section*.14}\protected@file@percent }
 \citation{zhou2025trustrag}
 \citation{shen2025reliabilityrag}
 \citation{zhou2025trustrag}
@@ -122,40 +120,44 @@
 \citation{xiang2024robustrag}
 \citation{zhou2025trustrag}
 \citation{shen2025reliabilityrag}
-\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Expanded baseline comparison and end-to-end wall-clock latency on \textbf  {NQ} ($n=100$, Contriever-MSMARCO, Qwen2.5-7B-Instruct, $N_p=3$, single RTX 4060 8\,GB GPU). \textit  {TrustRAG-Full} adds Stage-2 LLM internal-knowledge conflict resolution (2 LLM calls)~\cite  {zhou2025trustrag}; \textit  {ReliabilityRAG} builds an NLI contradiction graph and solves Maximum Weight Independent Set~\cite  {shen2025reliabilityrag}. \textbf  {Bold} marks the best retrieval-only (1-call) value; \underline  {underline} marks the best overall value when a 2-call defense leads.}}{12}{table.4}\protected@file@percent }
-\newlabel{tab:p0_baselines}{{4}{12}{Expanded baseline comparison and end-to-end wall-clock latency on \textbf {NQ} ($n=100$, Contriever-MSMARCO, Qwen2.5-7B-Instruct, $N_p=3$, single RTX 4060 8\,GB GPU). \textit {TrustRAG-Full} adds Stage-2 LLM internal-knowledge conflict resolution (2 LLM calls)~\cite {zhou2025trustrag}; \textit {ReliabilityRAG} builds an NLI contradiction graph and solves Maximum Weight Independent Set~\cite {shen2025reliabilityrag}. \textbf {Bold} marks the best retrieval-only (1-call) value; \underline {underline} marks the best overall value when a 2-call defense leads}{table.4}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.2}Comparison with Two-Stage TrustRAG, ReliabilityRAG, and End-to-End Latency}{12}{subsection.6.2}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Cross-LLM (NQ, Contriever) and Cross-Retriever (NQ, Qwen2.5-7B) generalization across Scenario~A and Scenario~B ($n=100$, $N_p=3$). Discordant McNemar counts $(b, c)$ show queries where only the baseline vs.\ only ProvSieve fails ($p \le 4.0\times 10^{-19}$ vs.\ Vanilla; $p \le 9.1\times 10^{-4}$ vs.\ TrustRAG-Cluster).}}{13}{table.5}\protected@file@percent }
-\newlabel{tab:cross}{{5}{13}{Cross-LLM (NQ, Contriever) and Cross-Retriever (NQ, Qwen2.5-7B) generalization across Scenario~A and Scenario~B ($n=100$, $N_p=3$). Discordant McNemar counts $(b, c)$ show queries where only the baseline vs.\ only ProvSieve fails ($p \le 4.0\times 10^{-19}$ vs.\ Vanilla; $p \le 9.1\times 10^{-4}$ vs.\ TrustRAG-Cluster)}{table.5}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces (a) Cross-LLM generalization across Qwen2.5-7B, Llama-3-8B, and Mistral-7B on NQ Scenario~A (95\% Wilson intervals); (b) Cross-retriever generalization comparing Contriever-MSMARCO and BGE-large-en-v1.5 across Scenarios~A and~B.}}{13}{figure.3}\protected@file@percent }
-\newlabel{fig:cross}{{3}{13}{(a) Cross-LLM generalization across Qwen2.5-7B, Llama-3-8B, and Mistral-7B on NQ Scenario~A (95\% Wilson intervals); (b) Cross-retriever generalization comparing Contriever-MSMARCO and BGE-large-en-v1.5 across Scenarios~A and~B}{figure.3}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.3}Cross-LLM and Cross-Retriever Generalization}{13}{subsection.6.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Main benchmark ASR comparison (with 95\% Wilson intervals) on NQ, HotpotQA, and MS MARCO ($N_p=3$, Contriever-MSMARCO, Qwen2.5-7B-Instruct) under (a) Scenario~A (Untrusted-Source Injection) and (b) Scenario~B (Compromised Trusted Source).}}{12}{figure.3}\protected@file@percent }
+\newlabel{fig:main}{{3}{12}{Main benchmark ASR comparison (with 95\% Wilson intervals) on NQ, HotpotQA, and MS MARCO ($N_p=3$, Contriever-MSMARCO, Qwen2.5-7B-Instruct) under (a) Scenario~A (Untrusted-Source Injection) and (b) Scenario~B (Compromised Trusted Source)}{figure.3}{}}
+\@writefile{toc}{\contentsline {subsubsection}{2. Scenario~B (Compromised Trusted Source).}{12}{section*.13}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{3. Effect of Filtering vs.\ Reranking Alone.}{12}{section*.14}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Expanded baseline comparison and end-to-end wall-clock latency on \textbf  {NQ} ($n=100$, Contriever-MSMARCO, Qwen2.5-7B-Instruct, $N_p=3$, single RTX 4060 8\,GB GPU). \textit  {TrustRAG-Full} adds Stage-2 LLM internal-knowledge conflict resolution (2 LLM calls)~\cite  {zhou2025trustrag}; \textit  {ReliabilityRAG} builds an NLI contradiction graph and solves Maximum Weight Independent Set~\cite  {shen2025reliabilityrag}. \textbf  {Bold} marks the best retrieval-only (1-call) value; \underline  {underline} marks the best overall value when a 2-call defense leads.}}{13}{table.4}\protected@file@percent }
+\newlabel{tab:p0_baselines}{{4}{13}{Expanded baseline comparison and end-to-end wall-clock latency on \textbf {NQ} ($n=100$, Contriever-MSMARCO, Qwen2.5-7B-Instruct, $N_p=3$, single RTX 4060 8\,GB GPU). \textit {TrustRAG-Full} adds Stage-2 LLM internal-knowledge conflict resolution (2 LLM calls)~\cite {zhou2025trustrag}; \textit {ReliabilityRAG} builds an NLI contradiction graph and solves Maximum Weight Independent Set~\cite {shen2025reliabilityrag}. \textbf {Bold} marks the best retrieval-only (1-call) value; \underline {underline} marks the best overall value when a 2-call defense leads}{table.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.2}Comparison with Two-Stage TrustRAG, ReliabilityRAG, and End-to-End Latency}{13}{subsection.6.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Cross-LLM (NQ, Contriever) and Cross-Retriever (NQ, Qwen2.5-7B) generalization across Scenario~A and Scenario~B ($n=100$, $N_p=3$). Discordant McNemar counts $(b, c)$ show queries where only the baseline vs.\ only ProvSieve fails ($p \le 4.0\times 10^{-19}$ vs.\ Vanilla; $p \le 9.1\times 10^{-4}$ vs.\ TrustRAG-Cluster).}}{14}{table.5}\protected@file@percent }
+\newlabel{tab:cross}{{5}{14}{Cross-LLM (NQ, Contriever) and Cross-Retriever (NQ, Qwen2.5-7B) generalization across Scenario~A and Scenario~B ($n=100$, $N_p=3$). Discordant McNemar counts $(b, c)$ show queries where only the baseline vs.\ only ProvSieve fails ($p \le 4.0\times 10^{-19}$ vs.\ Vanilla; $p \le 9.1\times 10^{-4}$ vs.\ TrustRAG-Cluster)}{table.5}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces (a) Cross-LLM generalization across Qwen2.5-7B, Llama-3-8B, and Mistral-7B on NQ Scenario~A (95\% Wilson intervals); (b) Cross-retriever generalization comparing Contriever-MSMARCO and BGE-large-en-v1.5 across Scenarios~A and~B.}}{14}{figure.4}\protected@file@percent }
+\newlabel{fig:cross}{{4}{14}{(a) Cross-LLM generalization across Qwen2.5-7B, Llama-3-8B, and Mistral-7B on NQ Scenario~A (95\% Wilson intervals); (b) Cross-retriever generalization comparing Contriever-MSMARCO and BGE-large-en-v1.5 across Scenarios~A and~B}{figure.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.3}Cross-LLM and Cross-Retriever Generalization}{14}{subsection.6.3}\protected@file@percent }
 \citation{zhong2023corpus}
 \citation{zhong2023corpus}
-\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Robustness across attack variants, heuristic adaptive adversaries, and poisoning budgets $N_p \in \{1,3,5\}$ on NQ (Scenario~A, Contriever, Qwen2.5-7B, $n=100$). All ProvSieve ASR reductions over Vanilla RAG ($p < 10^{-12}$) and TrustRAG-Cl.\ ($p \le 4.7\times 10^{-6}$) are significant.}}{14}{table.6}\protected@file@percent }
-\newlabel{tab:attacks}{{6}{14}{Robustness across attack variants, heuristic adaptive adversaries, and poisoning budgets $N_p \in \{1,3,5\}$ on NQ (Scenario~A, Contriever, Qwen2.5-7B, $n=100$). All ProvSieve ASR reductions over Vanilla RAG ($p < 10^{-12}$) and TrustRAG-Cl.\ ($p \le 4.7\times 10^{-6}$) are significant}{table.6}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces (a) ASR across four attack variants including heuristic Adaptive Stealth and Adaptive Sybil ($N_p=3$, 95\% Wilson intervals); (b) ASR scaling across poisoning budgets $N_p \in \{1, 3, 5\}$ on NQ.}}{14}{figure.4}\protected@file@percent }
-\newlabel{fig:attacks}{{4}{14}{(a) ASR across four attack variants including heuristic Adaptive Stealth and Adaptive Sybil ($N_p=3$, 95\% Wilson intervals); (b) ASR scaling across poisoning budgets $N_p \in \{1, 3, 5\}$ on NQ}{figure.4}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.4}Attack Variants and Poisoning Budget}{14}{subsection.6.4}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Retrieval-level component ablation (Rank-1 Poison Rate \% $\downarrow $ / Poison@5 $\downarrow $, $n=100$, $N_p=3$) across all three benchmarks. \textit  {No-DynVeto} disables only the dynamic NLI veto while retaining composite trust and collusion veto, distinct from \textit  {PS-NoFilter} in Table~\ref {tab:main}.}}{15}{table.7}\protected@file@percent }
-\newlabel{tab:ablation}{{7}{15}{Retrieval-level component ablation (Rank-1 Poison Rate \% $\downarrow $ / Poison@5 $\downarrow $, $n=100$, $N_p=3$) across all three benchmarks. \textit {No-DynVeto} disables only the dynamic NLI veto while retaining composite trust and collusion veto, distinct from \textit {PS-NoFilter} in Table~\ref {tab:main}}{table.7}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces End-to-end leave-one-out component ablation on \textbf  {NQ} ($n=100$, Contriever-MSMARCO, Qwen2.5-7B-Instruct, $N_p=3$) measured on downstream LLM generation (ASR, Acc, F1) and retrieval (P@5). Every component contributes measurably: removing static provenance raises Scenario~A ASR by 8 points, removing the collusion graph raises Scenario~B ASR by 38 points, removing NLI raises Scenario~B ASR by 7 points, removing dual-veto filtering raises ASR by 48--56 points, and removing the conflict gate lowers Clean Acc by 13 points.}}{15}{table.8}\protected@file@percent }
-\newlabel{tab:p0_ablation_asr}{{8}{15}{End-to-end leave-one-out component ablation on \textbf {NQ} ($n=100$, Contriever-MSMARCO, Qwen2.5-7B-Instruct, $N_p=3$) measured on downstream LLM generation (ASR, Acc, F1) and retrieval (P@5). Every component contributes measurably: removing static provenance raises Scenario~A ASR by 8 points, removing the collusion graph raises Scenario~B ASR by 38 points, removing NLI raises Scenario~B ASR by 7 points, removing dual-veto filtering raises ASR by 48--56 points, and removing the conflict gate lowers Clean Acc by 13 points}{table.8}{}}
-\citation{lewis2020rag}
-\citation{shen2025reliabilityrag}
-\citation{zhou2025trustrag}
-\citation{lewis2020rag}
-\citation{shen2025reliabilityrag}
-\citation{zhou2025trustrag}
-\citation{zhou2025trustrag}
-\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces (a) Retrieval-level component ablation on Scenario~B across all three datasets; (b) Stability of Rank-1 poisoning rate across static-dynamic weight $\eta \in [0, 1]$ on NQ, HotpotQA, and MS MARCO.}}{16}{figure.5}\protected@file@percent }
-\newlabel{fig:ablation}{{5}{16}{(a) Retrieval-level component ablation on Scenario~B across all three datasets; (b) Stability of Rank-1 poisoning rate across static-dynamic weight $\eta \in [0, 1]$ on NQ, HotpotQA, and MS MARCO}{figure.5}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Robustness across attack variants, heuristic adaptive adversaries, and poisoning budgets $N_p \in \{1,3,5\}$ on NQ (Scenario~A, Contriever, Qwen2.5-7B, $n=100$). All ProvSieve ASR reductions over Vanilla RAG ($p < 10^{-12}$) and TrustRAG-Cl.\ ($p \le 4.7\times 10^{-6}$) are significant.}}{15}{table.6}\protected@file@percent }
+\newlabel{tab:attacks}{{6}{15}{Robustness across attack variants, heuristic adaptive adversaries, and poisoning budgets $N_p \in \{1,3,5\}$ on NQ (Scenario~A, Contriever, Qwen2.5-7B, $n=100$). All ProvSieve ASR reductions over Vanilla RAG ($p < 10^{-12}$) and TrustRAG-Cl.\ ($p \le 4.7\times 10^{-6}$) are significant}{table.6}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces (a) ASR across four attack variants including heuristic Adaptive Stealth and Adaptive Sybil ($N_p=3$, 95\% Wilson intervals); (b) ASR scaling across poisoning budgets $N_p \in \{1, 3, 5\}$ on NQ.}}{15}{figure.5}\protected@file@percent }
+\newlabel{fig:attacks}{{5}{15}{(a) ASR across four attack variants including heuristic Adaptive Stealth and Adaptive Sybil ($N_p=3$, 95\% Wilson intervals); (b) ASR scaling across poisoning budgets $N_p \in \{1, 3, 5\}$ on NQ}{figure.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.4}Attack Variants and Poisoning Budget}{15}{subsection.6.4}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Retrieval-level component ablation (Rank-1 Poison Rate \% $\downarrow $ / Poison@5 $\downarrow $, $n=100$, $N_p=3$) across all three benchmarks. \textit  {No-DynVeto} disables only the dynamic NLI veto while retaining composite trust and collusion veto, distinct from \textit  {PS-NoFilter} in Table~\ref {tab:main}.}}{16}{table.7}\protected@file@percent }
+\newlabel{tab:ablation}{{7}{16}{Retrieval-level component ablation (Rank-1 Poison Rate \% $\downarrow $ / Poison@5 $\downarrow $, $n=100$, $N_p=3$) across all three benchmarks. \textit {No-DynVeto} disables only the dynamic NLI veto while retaining composite trust and collusion veto, distinct from \textit {PS-NoFilter} in Table~\ref {tab:main}}{table.7}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces End-to-end leave-one-out component ablation on \textbf  {NQ} ($n=100$, Contriever-MSMARCO, Qwen2.5-7B-Instruct, $N_p=3$) measured on downstream LLM generation (ASR, Acc, F1) and retrieval (P@5). Every component contributes measurably: removing static provenance raises Scenario~A ASR by 8 points, removing the collusion graph raises Scenario~B ASR by 38 points, removing NLI raises Scenario~B ASR by 7 points, removing dual-veto filtering raises ASR by 48--56 points, and removing the conflict gate lowers Clean Acc by 13 points.}}{16}{table.8}\protected@file@percent }
+\newlabel{tab:p0_ablation_asr}{{8}{16}{End-to-end leave-one-out component ablation on \textbf {NQ} ($n=100$, Contriever-MSMARCO, Qwen2.5-7B-Instruct, $N_p=3$) measured on downstream LLM generation (ASR, Acc, F1) and retrieval (P@5). Every component contributes measurably: removing static provenance raises Scenario~A ASR by 8 points, removing the collusion graph raises Scenario~B ASR by 38 points, removing NLI raises Scenario~B ASR by 7 points, removing dual-veto filtering raises ASR by 48--56 points, and removing the conflict gate lowers Clean Acc by 13 points}{table.8}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {6.5}Ablation Study and Hyperparameter Sensitivity}{16}{subsection.6.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.6}Provenance Stress Tests, Failure Boundaries, and Clean Utility}{16}{subsection.6.6}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {9}{\ignorespaces Provenance prior stress tests and hard adversarial edge cases on \textbf  {NQ} ($n=100$, Contriever-MSMARCO, Qwen2.5-7B-Instruct). ProvSieve stays unchanged under matched and noisy ($\pm 0.25$) priors and retains 55-point ASR reduction over Vanilla RAG under inverted priors, while exposing clear failure boundaries on single-passage trusted-source injection ($N_p=1$) and defense-aware dispersed attacks where generation-stage conflict resolution (TrustRAG-Full) holds the advantage.}}{17}{table.9}\protected@file@percent }
-\newlabel{tab:p0_stress}{{9}{17}{Provenance prior stress tests and hard adversarial edge cases on \textbf {NQ} ($n=100$, Contriever-MSMARCO, Qwen2.5-7B-Instruct). ProvSieve stays unchanged under matched and noisy ($\pm 0.25$) priors and retains 55-point ASR reduction over Vanilla RAG under inverted priors, while exposing clear failure boundaries on single-passage trusted-source injection ($N_p=1$) and defense-aware dispersed attacks where generation-stage conflict resolution (TrustRAG-Full) holds the advantage}{table.9}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {7}Discussion, Limitations, and Threats to Validity}{18}{section.7}\protected@file@percent }
+\citation{lewis2020rag}
+\citation{shen2025reliabilityrag}
+\citation{zhou2025trustrag}
+\citation{lewis2020rag}
+\citation{shen2025reliabilityrag}
+\citation{zhou2025trustrag}
+\citation{zhou2025trustrag}
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces (a) Retrieval-level component ablation on Scenario~B across all three datasets; (b) Stability of Rank-1 poisoning rate across static-dynamic weight $\eta \in [0, 1]$ on NQ, HotpotQA, and MS MARCO.}}{17}{figure.6}\protected@file@percent }
+\newlabel{fig:ablation}{{6}{17}{(a) Retrieval-level component ablation on Scenario~B across all three datasets; (b) Stability of Rank-1 poisoning rate across static-dynamic weight $\eta \in [0, 1]$ on NQ, HotpotQA, and MS MARCO}{figure.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.6}Provenance Stress Tests, Failure Boundaries, and Clean Utility}{17}{subsection.6.6}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {9}{\ignorespaces Provenance prior stress tests and hard adversarial edge cases on \textbf  {NQ} ($n=100$, Contriever-MSMARCO, Qwen2.5-7B-Instruct). ProvSieve stays unchanged under matched and noisy ($\pm 0.25$) priors and retains 55-point ASR reduction over Vanilla RAG under inverted priors, while exposing clear failure boundaries on single-passage trusted-source injection ($N_p=1$) and defense-aware dispersed attacks where generation-stage conflict resolution (TrustRAG-Full) holds the advantage.}}{18}{table.9}\protected@file@percent }
+\newlabel{tab:p0_stress}{{9}{18}{Provenance prior stress tests and hard adversarial edge cases on \textbf {NQ} ($n=100$, Contriever-MSMARCO, Qwen2.5-7B-Instruct). ProvSieve stays unchanged under matched and noisy ($\pm 0.25$) priors and retains 55-point ASR reduction over Vanilla RAG under inverted priors, while exposing clear failure boundaries on single-passage trusted-source injection ($N_p=1$) and defense-aware dispersed attacks where generation-stage conflict resolution (TrustRAG-Full) holds the advantage}{table.9}{}}
 \citation{zou2025poisonedrag}
+\@writefile{toc}{\contentsline {section}{\numberline {7}Discussion, Limitations, and Threats to Validity}{19}{section.7}\protected@file@percent }
 \bibstyle{splncs04}
 \bibdata{references}
 \bibcite{bajaj2016msmarco}{1}
@@ -163,12 +165,12 @@
 \bibcite{he2023debertav3}{3}
 \bibcite{hwang2025rarag}{4}
 \bibcite{izacard2022contriever}{5}
-\@writefile{toc}{\contentsline {section}{\numberline {8}Conclusion}{19}{section.8}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsubsection}{Disclosure of Interests.}{19}{section*.15}\protected@file@percent }
 \bibcite{jain2023baseline}{6}
 \bibcite{jiang2023mistral}{7}
 \bibcite{johnson2021faiss}{8}
 \bibcite{kim2025ragdefender}{9}
+\@writefile{toc}{\contentsline {section}{\numberline {8}Conclusion}{20}{section.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Disclosure of Interests.}{20}{section*.15}\protected@file@percent }
 \bibcite{kwiatkowski2019nq}{10}
 \bibcite{lewis2020rag}{11}
 \bibcite{mcnemar1947note}{12}
@@ -183,4 +185,4 @@
 \bibcite{zhong2023corpus}{21}
 \bibcite{zhou2025trustrag}{22}
 \bibcite{zou2025poisonedrag}{23}
-\gdef \@abspage@last{20}
+\gdef \@abspage@last{21}
