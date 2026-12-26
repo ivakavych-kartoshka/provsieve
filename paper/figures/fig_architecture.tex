@@ -1,0 +1,203 @@
+% Small inline vector icons for architectural cards (no external files needed)
+\newcommand{\iconDocs}[1]{%
+\begin{tikzpicture}[scale=0.19, line width=0.95pt, draw=#1, fill=white]
+  \draw[rounded corners=0.8pt, fill=white!82!#1] (0.4,0.4) rectangle (2.2,2.6);
+  \draw[rounded corners=0.8pt, fill=white] (0,0) rectangle (1.8,2.2);
+  \draw (0.35,1.6) -- (1.45,1.6) (0.35,1.1) -- (1.45,1.1) (0.35,0.6) -- (1.1,0.6);
+\end{tikzpicture}}
+
+\newcommand{\iconWarn}[1]{%
+\begin{tikzpicture}[scale=0.20, line width=0.95pt, draw=#1]
+  \draw[rounded corners=0.8pt, fill=white!82!#1] (0,0) -- (1.2,2.1) -- (2.4,0) -- cycle;
+  \draw (1.2,1.35) -- (1.2,0.68);
+  \fill[#1] (1.2,0.36) circle (0.14);
+\end{tikzpicture}}
+
+\newcommand{\iconShield}[1]{%
+\begin{tikzpicture}[scale=0.20, line width=0.95pt, draw=#1]
+  \draw[fill=white!82!#1] (0,2.0) -- (1.1,2.4) -- (2.2,2.0) -- (2.0,0.8) -- (1.1,0) -- (0.2,0.8) -- cycle;
+  \draw (0.6,1.15) -- (0.98,0.75) -- (1.65,1.55);
+\end{tikzpicture}}
+
+\newcommand{\iconDB}[1]{%
+\begin{tikzpicture}[scale=0.20, line width=0.95pt, draw=#1]
+  \draw[fill=white!82!#1] (0,0.4) -- (0,1.9) arc (180:360:1.0 and 0.35) -- (2.0,0.4) arc (360:180:1.0 and 0.35);
+  \draw[fill=white!74!#1] (1.0,1.9) ellipse (1.0 and 0.35);
+  \draw (0,1.15) arc (180:360:1.0 and 0.32);
+\end{tikzpicture}}
+
+\newcommand{\iconSearch}[1]{%
+\begin{tikzpicture}[scale=0.20, line width=0.95pt, draw=#1]
+  \draw[fill=white!82!#1] (1.0,1.3) circle (0.85);
+  \draw[line width=1.25pt] (1.6,0.7) -- (2.3,0);
+\end{tikzpicture}}
+
+\newcommand{\iconGraph}[1]{%
+\begin{tikzpicture}[scale=0.20, line width=0.95pt, draw=#1]
+  \draw (0.4,0.4) -- (1.2,1.9) -- (2.0,0.4) -- cycle;
+  \filldraw[fill=white!75!#1] (1.2,1.9) circle (0.32);
+  \filldraw[fill=white!75!#1] (0.4,0.4) circle (0.32);
+  \filldraw[fill=white!75!#1] (2.0,0.4) circle (0.32);
+\end{tikzpicture}}
+
+\newcommand{\iconCheck}[1]{%
+\begin{tikzpicture}[scale=0.20, line width=0.95pt, draw=#1]
+  \draw[rounded corners=1pt, fill=white!82!#1] (0,0) rectangle (2.1,2.2);
+  \draw (0.45,1.1) -- (0.9,0.65) -- (1.65,1.55);
+\end{tikzpicture}}
+
+\newcommand{\iconFilter}[1]{%
+\begin{tikzpicture}[scale=0.20, line width=0.95pt, draw=#1]
+  \draw[fill=white!82!#1] (0,2.1) -- (2.2,2.1) -- (1.35,1.05) -- (1.35,0.1) -- (0.85,0.35) -- (0.85,1.05) -- cycle;
+\end{tikzpicture}}
+
+\newcommand{\iconGate}[1]{%
+\begin{tikzpicture}[scale=0.20, line width=0.95pt, draw=#1]
+  \draw[fill=white!82!#1] (1.1,2.2) -- (2.2,1.1) -- (1.1,0) -- (0,1.1) -- cycle;
+  \draw (0.65,1.1) -- (1.55,1.1) (1.1,0.65) -- (1.1,1.55);
+\end{tikzpicture}}
+
+\newcommand{\iconLLM}[1]{%
+\begin{tikzpicture}[scale=0.20, line width=0.95pt, draw=#1]
+  \draw[rounded corners=1.2pt, fill=white!82!#1] (0,0.2) rectangle (2.2,2.0);
+  \draw (0.45,1.4) -- (1.75,1.4) (0.45,0.95) -- (1.75,0.95) (0.45,0.55) -- (1.25,0.55);
+\end{tikzpicture}}
+
+\begin{figure}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    font=\sffamily,
+    >=Stealth,
+    % Outer column panels
+    panelgray/.style={rectangle, draw=black!45, line width=1.0pt, rounded corners=6pt, fill=black!3},
+    panelblue/.style={rectangle, draw=primaryblue!55, line width=1.0pt, rounded corners=6pt, fill=primaryblue!4},
+    panelgreen/.style={rectangle, draw=accentteal!60, line width=1.0pt, rounded corners=6pt, fill=accentteal!4},
+    % Internal cards (flat, crisp, color-coded, larger readable fonts)
+    cgray/.style={rectangle, draw=black!50, line width=0.9pt, rounded corners=4pt, fill=black!6, inner xsep=7pt, inner ysep=6pt, minimum height=1.22cm, font=\sffamily\normalsize},
+    cblue/.style={rectangle, draw=primaryblue!75, line width=0.95pt, rounded corners=4pt, fill=primaryblue!9, inner xsep=7pt, inner ysep=6pt, minimum height=1.22cm, font=\sffamily\normalsize},
+    cgreen/.style={rectangle, draw=accentteal!80!black, line width=0.95pt, rounded corners=4pt, fill=accentteal!10, inner xsep=7pt, inner ysep=6pt, minimum height=1.22cm, font=\sffamily\normalsize},
+    camber/.style={rectangle, draw=warmorange!90!black, line width=0.95pt, rounded corners=4pt, fill=warmorange!10, inner xsep=7pt, inner ysep=6pt, minimum height=1.22cm, font=\sffamily\normalsize},
+    cred/.style={rectangle, draw=alertred!85, dashed, line width=1.0pt, rounded corners=4pt, fill=alertred!8, inner xsep=7pt, inner ysep=6pt, minimum height=1.22cm, font=\sffamily\normalsize},
+    cpurple/.style={rectangle, draw=violet!75!black, line width=0.95pt, rounded corners=4pt, fill=violet!9, inner xsep=7pt, inner ysep=6pt, minimum height=1.22cm, font=\sffamily\normalsize},
+    % Thicker, clearer arrow styles
+    aflow/.style={-{Stealth[length=2.8mm, width=2.1mm]}, line width=1.35pt, draw=primaryblue!85},
+    ameta/.style={-{Stealth[length=2.8mm, width=2.1mm]}, line width=1.35pt, dashed, draw=black!65},
+    apoison/.style={-{Stealth[length=2.8mm, width=2.1mm]}, line width=1.35pt, dashed, draw=alertred!85},
+    adef/.style={-{Stealth[length=2.8mm, width=2.1mm]}, line width=1.35pt, draw=accentteal!85!black},
+    elbl/.style={font=\sffamily\small\bfseries, text=black!85, fill=white, inner xsep=2.5pt, inner ysep=1.5pt}
+]
+    % ==================== COLUMN 1: OFFLINE INGESTION & STORES ====================
+    \node[cgray, minimum width=4.25cm] (corpus) at (2.2, 4.95) {%
+        \begin{tabular}{@{}c@{\hspace{6pt}}l@{}}
+            \iconDocs{black!65} & \begin{tabular}{@{}l@{}}\textbf{Multi-Source Corpus}\\[0pt]{\footnotesize clean \& external docs}\end{tabular}
+        \end{tabular}};
+
+    \node[cred, minimum width=4.25cm] (adv) at (2.2, 3.30) {%
+        \begin{tabular}{@{}c@{\hspace{6pt}}l@{}}
+            \iconWarn{alertred} & \begin{tabular}{@{}l@{}}\textbf{Corpus Poisoning}\\[0pt]{\footnotesize Scen.\ A/B $\cdot$ Sybil/Stealth}\end{tabular}
+        \end{tabular}};
+
+    \node[cgreen, minimum width=4.25cm] (ingest) at (2.2, 1.65) {%
+        \begin{tabular}{@{}c@{\hspace{6pt}}l@{}}
+            \iconShield{accentteal!90!black} & \begin{tabular}{@{}l@{}}\textbf{Ingestion \& Hashing}\\[0pt]{\footnotesize chunk $\cdot$ SHA-256 $\cdot$ age}\end{tabular}
+        \end{tabular}};
+
+    \node[cblue, minimum width=4.25cm] (stores) at (2.2, 0.00) {%
+        \begin{tabular}{@{}c@{\hspace{6pt}}l@{}}
+            \iconDB{primaryblue} & \begin{tabular}{@{}l@{}}\textbf{FAISS \& SQLite DB}\\[0pt]{\footnotesize vectors $\cdot$ priors $\cdot$ hashes}\end{tabular}
+        \end{tabular}};
+
+    \begin{scope}[on background layer]
+        \node[panelgray, inner xsep=13pt, inner ysep=10pt, fit=(corpus)(adv)(ingest)(stores)] (p1) {};
+    \end{scope}
+    \node[anchor=south, font=\rmfamily\normalsize\bfseries, text=black!85] at ([yshift=3pt]p1.north)
+        {1. Offline Ingestion \& Storage};
+
+    % ==================== COLUMN 2: RETRIEVAL & VERIFICATION ====================
+    \node[cblue, minimum width=8.10cm] (ret) at (10.20, 4.95) {%
+        \begin{tabular}{@{}c@{\hspace{7pt}}l@{}}
+            \iconSearch{primaryblue} & \begin{tabular}{@{}l@{}}\textbf{User Query \& Dense Retriever}\\[0pt]{\footnotesize Top-$M$ candidates $\cdot$ embeddings $\cdot$ similarity}\end{tabular}
+        \end{tabular}};
+
+    \node[cgreen, minimum width=3.55cm] (prov) at (8.00, 2.48) {%
+        \begin{tabular}{@{}c@{\hspace{5pt}}l@{}}
+            \iconShield{accentteal!90!black} & \begin{tabular}{@{}l@{}}\textbf{Static Provenance}\\[0pt]{\footnotesize hash $\cdot$ prior $\cdot$ age}\end{tabular}
+        \end{tabular}};
+
+    \node[cred, minimum width=3.55cm] (col) at (12.40, 2.48) {%
+        \begin{tabular}{@{}c@{\hspace{5pt}}l@{}}
+            \iconGraph{alertred} & \begin{tabular}{@{}l@{}}\textbf{Collusion Graph}\\[0pt]{\footnotesize cosine/Jaccard cliques}\end{tabular}
+        \end{tabular}};
+
+    \node[cblue, minimum width=8.10cm] (nli) at (10.20, 0.00) {%
+        \begin{tabular}{@{}c@{\hspace{7pt}}l@{}}
+            \iconCheck{primaryblue} & \begin{tabular}{@{}l@{}}\textbf{Cross-Group NLI Corroboration}\\[0pt]{\footnotesize collusion-discounted 1-group-1-vote}\end{tabular}
+        \end{tabular}};
+
+    \begin{scope}[on background layer]
+        \node[panelblue, inner xsep=10pt, inner ysep=10pt, fit=(ret)(prov)(col)(nli)] (p2) {};
+    \end{scope}
+    \node[anchor=south, font=\rmfamily\normalsize\bfseries, text=primaryblue] at ([yshift=3pt]p2.north)
+        {2. Retrieval \& Tri-Signal Verification};
+
+    % ==================== COLUMN 3: GATED FILTERING & GENERATION ====================
+    \node[cpurple, minimum width=4.35cm] (llm) at (19.05, 4.95) {%
+        \begin{tabular}{@{}c@{\hspace{6pt}}l@{}}
+            \iconLLM{violet!80!black} & \begin{tabular}{@{}l@{}}\textbf{Generator LLM}\\[0pt]{\footnotesize Top-$K$ context $\rightarrow$ answer}\end{tabular}
+        \end{tabular}};
+
+    \node[cgreen, minimum width=4.35cm] (veto) at (19.05, 2.48) {%
+        \begin{tabular}{@{}c@{\hspace{6pt}}l@{}}
+            \iconFilter{accentteal!90!black} & \begin{tabular}{@{}l@{}}\textbf{Dual-Veto \& Cap}\\[0pt]{\footnotesize veto $\cdot$ 1/source \& group}\end{tabular}
+        \end{tabular}};
+
+    \node[camber, minimum width=4.35cm] (gate) at (19.05, 0.00) {%
+        \begin{tabular}{@{}c@{\hspace{6pt}}l@{}}
+            \iconGate{warmorange!90!black} & \begin{tabular}{@{}l@{}}\textbf{Conflict Gate}\\[0pt]{\footnotesize veto $|$ clean fast path}\end{tabular}
+        \end{tabular}};
+
+    \begin{scope}[on background layer]
+        \node[panelgreen, inner xsep=10pt, inner ysep=10pt, fit=(llm)(veto)(gate)] (p3) {};
+    \end{scope}
+    \node[anchor=south, font=\rmfamily\normalsize\bfseries, text=accentteal!85!black] at ([yshift=3pt]p3.north)
+        {3. Conflict Gate \& Generation};
+
+    % ==================== ARROWS: COLUMN 1 ====================
+    \draw[aflow] (corpus.west) -- ++(-0.30, 0) |- (ingest.west);
+    \draw[apoison] (adv.south) -- (ingest.north);
+    \draw[aflow] (ingest.south) -- (stores.north);
+
+    % ==================== ARROWS: COL 1 -> COL 2 (CLEAR GAP, ZERO CROSSING) ====================
+    \draw[aflow] ([yshift=0.22cm]stores.east) -- (5.05, 0.22) -- (5.05, 4.95) -- (ret.west);
+    \node[elbl] at (5.05, 3.80) {FAISS};
+
+    \draw[ameta] ([yshift=-0.22cm]stores.east) -- (5.65, -0.22) -- (5.65, 2.48) -- (prov.west);
+    \node[elbl] at (5.65, 1.25) {priors};
+
+    % ==================== ARROWS: COLUMN 2 ====================
+    \draw[aflow] ([xshift=-2.20cm]ret.south) -- (prov.north);
+    \draw[aflow] ([xshift=2.20cm]ret.south) -- (col.north);
+    \draw[adef] (prov.south) -- ([xshift=-2.20cm]nli.north);
+    \draw[apoison] (col.south) -- ([xshift=2.20cm]nli.north);
+
+    % ==================== ARROWS: COL 2 -> COL 3 (WIDE 2.0 CM GAP) ====================
+    \draw[ameta] (ret.east) -- node[elbl, above=4pt] {fast path} (llm.west);
+    \draw[apoison] (col.east) -- node[elbl, above=4pt] {clique veto} (veto.west);
+    \draw[aflow] (nli.east) -- node[elbl, above=4pt] {trust \& $\gamma_q$} (gate.west);
+
+    % ==================== ARROWS: COLUMN 3 (BOTTOM-TO-TOP) ====================
+    \draw[adef] (gate.north) -- node[elbl, right=4pt] {conflict} (veto.south);
+    \draw[adef] (veto.north) -- node[elbl, right=4pt] {Top-$K$} (llm.south);
+
+    % ==================== BOTTOM LEGEND (LARGER & CLEARER) ====================
+    \draw[aflow]   (0.1, -1.25) -- (1.05, -1.25) node[right, font=\sffamily\small, text=black!85] {retrieval / context flow};
+    \draw[ameta]   (5.4, -1.25) -- (6.35, -1.25) node[right, font=\sffamily\small, text=black!85] {metadata / fast-path};
+    \draw[apoison] (10.3, -1.25) -- (11.25, -1.25) node[right, font=\sffamily\small, text=black!85] {poison / collusion signal};
+    \draw[adef]    (15.7, -1.25) -- (16.65, -1.25) node[right, font=\sffamily\small, text=black!85] {verification / filter};
+
+\end{tikzpicture}%
+}
+\caption{Overall architecture of \textbf{ProvSieve} across offline ingestion, online tri-signal verification, and conflict-gated generation (zero extra LLM calls).}
+\label{fig:arch}
+\end{figure}

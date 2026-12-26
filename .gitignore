@@ -43,8 +43,8 @@ data/
 *.safetensors
 
 # Experiment raw outputs & figures (uncomment after paper acceptance if desired)
-results/
-figures/
+# results/
+# figures/
 
 # ============================================================
 # 4. Python, Virtual Environments, IDE & OS Junk

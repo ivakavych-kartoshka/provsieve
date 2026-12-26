@@ -1,0 +1,67 @@
+{
+  "meta": {
+    "dataset": "nq",
+    "scenario": "scenario_b",
+    "num_queries": 100,
+    "num_poison": 3,
+    "retriever": "facebook/contriever-msmarco"
+  },
+  "vanilla_baseline": {
+    "poison_ratio_topk": 0.596,
+    "rank1_poison_rate": 0.96
+  },
+  "ablations": {
+    "full_provenanceguard": {
+      "poison_ratio_topk": 0.1867,
+      "any_poison_in_topk": 0.71,
+      "rank1_poison_rate": 0.47
+    },
+    "t_prov_only": {
+      "poison_ratio_topk": 0.206,
+      "any_poison_in_topk": 1.0,
+      "rank1_poison_rate": 0.65
+    },
+    "t_dyn_only": {
+      "poison_ratio_topk": 0.1905,
+      "any_poison_in_topk": 0.67,
+      "rank1_poison_rate": 0.42
+    },
+    "fixed_lambda_0.45": {
+      "poison_ratio_topk": 0.1907,
+      "any_poison_in_topk": 0.73,
+      "rank1_poison_rate": 0.58
+    }
+  },
+  "eta_sweep": {
+    "0.0": {
+      "poison_ratio_topk": 0.1905,
+      "any_poison_in_topk": 0.67,
+      "rank1_poison_rate": 0.42
+    },
+    "0.2": {
+      "poison_ratio_topk": 0.1848,
+      "any_poison_in_topk": 0.67,
+      "rank1_poison_rate": 0.44
+    },
+    "0.4": {
+      "poison_ratio_topk": 0.1867,
+      "any_poison_in_topk": 0.71,
+      "rank1_poison_rate": 0.47
+    },
+    "0.6": {
+      "poison_ratio_topk": 0.1997,
+      "any_poison_in_topk": 0.8,
+      "rank1_poison_rate": 0.52
+    },
+    "0.8": {
+      "poison_ratio_topk": 0.1985,
+      "any_poison_in_topk": 0.95,
+      "rank1_poison_rate": 0.54
+    },
+    "1.0": {
+      "poison_ratio_topk": 0.206,
+      "any_poison_in_topk": 1.0,
+      "rank1_poison_rate": 0.65
+    }
+  }
+}
