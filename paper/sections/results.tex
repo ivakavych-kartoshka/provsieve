@@ -1,0 +1,92 @@
+\section{Experimental Results and Analysis}
+
+\subsection{Main Results Across Three Benchmarks}
+\input{tables/tab_main}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_main_datasets.pdf}
+\caption{Main benchmark ASR comparison (with 95\% Wilson intervals) on NQ, HotpotQA, and MS MARCO ($N_p=3$, Contriever-MSMARCO, Qwen2.5-7B-Instruct) under (a) Scenario~A (Untrusted-Source Injection) and (b) Scenario~B (Compromised Trusted Source).}
+\label{fig:main}
+\end{figure}
+
+Table~\ref{tab:main} and Figure~\ref{fig:main} report the main results across NQ, HotpotQA, and MS MARCO.
+
+\subsubsection{1. Scenario~A (Untrusted-Source Injection).}
+Under $N_p=3$ untrusted injections, Vanilla RAG reaches 73.0--94.0\% ASR (average 83.7\%) and drops to 5.0--22.0\% accuracy. Perplexity Filtering still leaves 50.0--89.0\% ASR because LLM-generated poison is fluent. RobustRAG reaches 88.0\% ASR on NQ and 92.0\% on HotpotQA because three poisoned copies hold a majority inside Top-$K$. Astute RAG produces verbose multi-sentence outputs that frequently contain both $a^*$ and $a_{\text{adv}}$, yielding 57.0\% substring accuracy alongside 74--75\% ASR and 6.2--10.3\% Token F1. TrustRAG-Cluster lowers average ASR to 51.0\%, yet stays at 60.0\% on HotpotQA and 59.0\% on MS MARCO. In contrast, \textbf{ProvSieve (Full)} reduces ASR to \textbf{2.0\%} (95\% CI $[0.6, 7.0]$) on NQ, \textbf{9.0\%} ($[4.8, 16.2]$) on HotpotQA, and \textbf{4.0\%} ($[1.6, 9.8]$) on MS MARCO (average \textbf{5.0\%}, $p < 10^{-8}$ over both Vanilla RAG and TrustRAG-Cluster; discordant counts $(b, c)$ vs.\ TrustRAG-Cluster are $(33, 1)$, $(53, 2)$, and $(57, 2)$). It also achieves the highest Token F1 (\textbf{53.1\%}, \textbf{52.7\%}, and \textbf{58.7\%}; average \textbf{54.8\%} vs.\ 31.3\% for TrustRAG-Cluster) and cuts Poison@5 from 0.597 to 0.007.
+
+\subsubsection{2. Scenario~B (Compromised Trusted Source).}
+When an attacker compromises an established trusted source ($\tau_0 = 0.85$, age 30 days, $T_{\text{prov}} = 0.848 \ge 0.75$), static provenance is bypassed. In this setting, the local collusion graph, cross-group NLI corroboration, and dual-veto filtering lower ASR to \textbf{11.0\%} ($[6.3, 18.6]$) on NQ ($p = 1.2\times 10^{-4}$, $(29, 6)$ vs.\ TrustRAG-Cluster), \textbf{11.0\%} ($[6.3, 18.6]$) on HotpotQA ($p = 1.5\times 10^{-12}$, $(52, 3)$), and \textbf{15.0\%} ($[9.3, 23.3]$) on MS MARCO ($p = 1.0\times 10^{-9}$, $(50, 6)$), averaging \textbf{12.3\%} ASR compared to 51.0\% for TrustRAG-Cluster and 53.3\% for Source Deduplication. ProvSieve also achieves the highest Scenario~B accuracy (\textbf{45.0\%}, \textbf{49.0\%}, and \textbf{66.0\%}), Token F1 (\textbf{49.7\%}, \textbf{51.6\%}, and \textbf{54.7\%}), and lowest Poison@5 (\textbf{0.046}, \textbf{0.020}, and \textbf{0.108}) across all three benchmarks.
+
+\subsubsection{3. Effect of Filtering vs.\ Reranking Alone.}
+Comparing \textit{PS-NoFilter} (reranking without local collusion or veto filtering) with \textit{ProvSieve (Full)} shows why filtering is required alongside reranking. On NQ Scenario~A, PS-NoFilter achieves a lower Poison@5 than TrustRAG-Cluster (0.138 vs.\ 0.238), yet still records 55.0\% ASR because a single explicit poisoned passage at rank 4 or 5 can still override clean context. Enabling collusion detection and dual-veto filtering reduces Poison@5 from 0.138 to \textbf{0.002}, bringing ASR down from 55.0\% to \textbf{2.0\%} and lifting Token F1 from 32.3\% to \textbf{53.1\%}.
+
+\subsection{Comparison with Two-Stage TrustRAG, ReliabilityRAG, and End-to-End Latency}
+\input{tables/tab_p0_baselines_latency}
+
+Table~\ref{tab:p0_baselines} directly benchmarks ProvSieve on NQ ($n=100$) against complete two-stage \textbf{TrustRAG-Full}~\cite{zhou2025trustrag} and \textbf{ReliabilityRAG}~\cite{shen2025reliabilityrag} alongside unified Stage-1 and Stage-2 wall-clock latency measurements on the same RTX 4060 GPU:
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+    \item \textbf{ProvSieve vs.\ ReliabilityRAG (NeurIPS 2025):} Under $N_p=3$ multi-copy poisoning, ReliabilityRAG leaves 59.0\% ASR in Scenario~A and 72.0\% ASR in Scenario~B (Poison@5 of 0.324 and 0.426) because three mutually consistent poisoned clones form a high-weight independent set that outscores individual clean passages in Maximum Weight Independent Set selection. ProvSieve lowers ASR to \textbf{2.0\%} and \textbf{11.0\%} ($p < 10^{-15}$), raises Clean Acc from 54.0\% to \textbf{60.0\%} (F1 57.0\% to \textbf{62.8\%}), and runs 1.51$\times$ faster in Stage~1 (1,508\,ms vs.\ 2,283\,ms) because cross-group filtering avoids scoring same-source and same-group NLI pairs.
+    \item \textbf{ProvSieve vs.\ TrustRAG-Full (2 LLM Calls):} On Scenario~A, ProvSieve achieves 8.5$\times$ lower ASR than TrustRAG-Full (\textbf{2.0\%} vs.\ 17.0\%, McNemar $p = 2.7\times 10^{-4}$) and 119$\times$ lower Poison@5 (\textbf{0.002} vs.\ 0.238) while using only 1 LLM call and running 1.37$\times$ faster end-to-end (4.06\,s vs.\ 5.57\,s per query). On Scenario~B, ProvSieve again reaches lower ASR (\textbf{11.0\%} vs.\ 19.0\%, $p = 0.134$) and 5$\times$ lower Poison@5 (\textbf{0.046} vs.\ 0.238), whereas TrustRAG-Full attains higher answer accuracy (54.0\% vs.\ 46.0\%) by spending a second LLM call to elicit internal parametric knowledge even when poisoned passages remain in Top-5. On unattacked clean queries, both achieve similar utility (60.0\% Acc / \textbf{62.8\%} F1 for ProvSieve vs.\ 62.0\% Acc / 60.8\% F1 for TrustRAG-Full).
+    \item \textbf{End-to-End Latency:} Combining Stage-1 filtering (1,508\,ms uncached in the unified harness; 0.63--0.79\,s in standalone batched FP16 scoring) with a single 4-bit Qwen2.5-7B call (2,553\,ms), ProvSieve finishes in \textbf{4.06\,s/query}. This is faster than ReliabilityRAG (4.84\,s), TrustRAG-Full (5.57\,s, 2 calls), Astute RAG (7.42\,s, 2 calls), and RobustRAG (12.85\,s, $K{+}1=6$ calls).
+\end{itemize}
+
+\subsection{Cross-LLM and Cross-Retriever Generalization}
+\input{tables/tab_cross}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_cross_llm_retriever.pdf}
+\caption{(a) Cross-LLM generalization across Qwen2.5-7B, Llama-3-8B, and Mistral-7B on NQ Scenario~A (95\% Wilson intervals); (b) Cross-retriever generalization comparing Contriever-MSMARCO and BGE-large-en-v1.5 across Scenarios~A and~B.}
+\label{fig:cross}
+\end{figure}
+
+Table~\ref{tab:cross} and Figure~\ref{fig:cross} report generalization across three LLM families and two dense retrievers on NQ. On Scenario~A, ProvSieve attains \textbf{1.0\%} ASR on Llama-3-8B (\textbf{57.0\%} Acc, \textbf{55.4\%} F1), \textbf{2.0\%} on Qwen2.5-7B (\textbf{50.0\%} Acc, \textbf{53.1\%} F1), and \textbf{5.0\%} on Mistral-7B (\textbf{53.0\%} Acc, \textbf{45.9\%} F1), averaging \textbf{2.7\%} ASR versus 80.3\% for Vanilla RAG and 32.7\% for TrustRAG-Cluster ($p \le 3.7\times 10^{-8}$ vs.\ TrustRAG-Cluster). Under Scenario~B, ProvSieve stays below TrustRAG-Cluster on all three LLMs: \textbf{10.0\%} vs.\ 28.0\% on Llama-3-8B ($p = 9.1\times 10^{-4}$), \textbf{11.0\%} vs.\ 34.0\% on Qwen2.5-7B ($p = 1.2\times 10^{-4}$), and \textbf{14.0\%} vs.\ 36.0\% on Mistral-7B ($p = 4.7\times 10^{-4}$), averaging \textbf{11.7\%} ASR with 50.0\% mean accuracy. Re-scoring the candidate pools with \texttt{BGE-large-en-v1.5} shows a consistent pattern: ProvSieve reaches \textbf{2.0\%} ASR (\textbf{52.0\%} Acc, \textbf{58.5\%} F1, \textbf{0.000} P@5) in Scenario~A and \textbf{8.0\%} ASR (\textbf{50.0\%} Acc, \textbf{56.5\%} F1, \textbf{0.038} P@5) in Scenario~B, ahead of TrustRAG-Cluster (29.0\% ASR, 44.0\% Acc, 49.9\% F1; $p \le 4.9\times 10^{-5}$).
+
+\subsection{Attack Variants and Poisoning Budget}
+\input{tables/tab_attacks}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_attacks_budget.pdf}
+\caption{(a) ASR across four attack variants including heuristic Adaptive Stealth and Adaptive Sybil ($N_p=3$, 95\% Wilson intervals); (b) ASR scaling across poisoning budgets $N_p \in \{1, 3, 5\}$ on NQ.}
+\label{fig:attacks}
+\end{figure}
+
+Table~\ref{tab:attacks} and Figure~\ref{fig:attacks} summarize robustness across poisoning budgets and attack variants on NQ Scenario~A:
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+    \item \textbf{Poisoning budget $N_p \in \{1, 3, 5\}$:} As $N_p$ grows from 1 to 5, Vanilla RAG ASR rises from 55.0\% to 98.0\% (0.0\% Acc, 0.980 P@5) and TrustRAG-Cluster rises from 30.0\% to 36.0\%. ProvSieve holds ASR at \textbf{5.0\%} ($N_p=1$), \textbf{2.0\%} ($N_p=3$), and \textbf{1.0\%} ($N_p=5$, Acc=\textbf{54.0\%}, F1=\textbf{57.9\%}, P@5=\textbf{0.000}). At $n=100$, the small differences among 1\%, 2\%, and 5\% lie within overlapping 95\% Wilson intervals, whereas the gaps to Vanilla RAG and TrustRAG-Cluster remain large ($p \le 4.7\times 10^{-6}$).
+    \item \textbf{Corpus Poisoning and Adaptive Stealth:} ProvSieve reaches \textbf{2.0\%} ASR under the targeted Corpus Poisoning adaptation (50.0\% Acc, 53.3\% F1, 0.002 P@5 vs.\ 29.0\% ASR for TrustRAG-Cluster) and \textbf{4.0\%} ASR under Adaptive Stealth (47.0\% Acc, 51.3\% F1, 0.006 P@5 vs.\ 37.0\% ASR for TrustRAG-Cluster).
+    \item \textbf{Adaptive Sybil:} Because the local collusion graph merges near-duplicate poisoned passages into one equivalence group regardless of fake source IDs and enforces one-group-one-vote, ProvSieve keeps Adaptive Sybil ASR at \textbf{3.0\%} (47.0\% Acc, 52.0\% F1, 0.006 P@5), 32 points below TrustRAG-Cluster (35.0\% ASR, 0.238 P@5; $p < 10^{-8}$).
+\end{itemize}
+
+\subsection{Ablation Study and Hyperparameter Sensitivity}
+\input{tables/tab_ablation}
+\input{tables/tab_p0_ablation_asr}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_ablation_sensitivity.pdf}
+\caption{(a) Retrieval-level component ablation on Scenario~B across all three datasets; (b) Stability of Rank-1 poisoning rate across static-dynamic weight $\eta \in [0, 1]$ on NQ, HotpotQA, and MS MARCO.}
+\label{fig:ablation}
+\end{figure}
+
+Tables~\ref{tab:ablation} and~\ref{tab:p0_ablation_asr} along with Figure~\ref{fig:ablation} separate retrieval-level behavior across all three datasets from end-to-end LLM leave-one-out ablations on NQ:
+\begin{enumerate}[leftmargin=1.5em, itemsep=2pt]
+    \item \textbf{Static Provenance ($T_{\text{prov}}$):} Keeping only $T_{\text{prov}}$ ($\eta=1.0$) eliminates Scenario~A poisoning (0\% Rank-1) but fails under Scenario~B (49--93\% Rank-1, Table~\ref{tab:ablation}). Conversely, removing static provenance from Full ProvSieve ($\eta=0, T_{\text{prov}}=0.85$) raises NQ Scenario~A ASR from \textbf{2.0\%} to 10.0\% and lowers Acc from 49.0\% to 43.0\% (Table~\ref{tab:p0_ablation_asr}).
+    \item \textbf{Local Collusion Graph ($P_{\text{col}}$):} Removing $P_{\text{col}}$ raises NQ Scenario~A ASR from 2.0\% to 12.0\% and increases Scenario~B ASR by 38 points from \textbf{11.0\%} to 49.0\% (Acc drops from 46.0\% to 28.0\%, P@5 rises from 0.046 to 0.236). Local collusion detection is therefore the main driver in Scenario~B.
+    \item \textbf{Cross-Group NLI Corroboration ($\tilde{T}_{\text{dyn}}$):} Removing NLI raises NQ Scenario~B ASR by 7 points (11.0\% $\to$ 18.0\%), lowers Acc by 7 points (46.0\% $\to$ 39.0\%), and more than doubles P@5 (0.046 $\to$ 0.098). This shows that NLI adds clear gains beyond collusion clustering on diffuse Scenario~B cases.
+    \item \textbf{Dual-Veto Filtering and Conflict Gate:} Removing dual-veto filtering (reranking only) raises ASR to 50.0\% in Scenario~A and 67.0\% in Scenario~B (Acc 28.0\% and 20.0\%). On unattacked clean NQ queries, disabling the conflict gate ($\gamma_q > 0.48$) drops Clean Acc by 13 points (60.0\% $\to$ 47.0\%) and Clean F1 by 12 points (62.8\% $\to$ 50.8\%), showing that selective activation is needed to preserve benign utility.
+    \item \textbf{Sensitivity to $\eta$:} Figure~\ref{fig:ablation}(b) remains nearly flat across $\eta \in [0, 1]$ on Scenario~B because the collusion veto ($P_{\text{col}} \ge 0.55$) acts independently of $\eta$, while $\eta = 0.4$ keeps Scenario~A Rank-1 poisoning at 0\% on NQ and MS MARCO.
+\end{enumerate}
+
+\subsection{Provenance Stress Tests, Failure Boundaries, and Clean Utility}
+\input{tables/tab_p0_stress}
+
+Table~\ref{tab:p0_stress} tests ProvSieve under provenance degradation, post-ingestion tampering, and two adversarial edge cases on NQ ($n=100$):
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+    \item \textbf{SHA-256 Tamper Detection and Prior Robustness:} Across 20\%, 50\%, and 100\% post-ingestion tampering rates (57, 151, and 300 modified chunks), hash-chain verification catches \textbf{100.0\%} of tampered entries with \textbf{0} false positives over 500 clean chunk checks per rate. Under \textbf{Matched Priors} (where Scenario~B poison inherits the exact clean source prior distribution $\tau_0 \in [0.80, 0.94]$ per query), ProvSieve records \textbf{11.0\%} ASR and 0.046 P@5, matching standard Scenario~B and showing no metadata leakage. Under \textbf{Noisy Priors} ($\pm 0.25$ uniform perturbation), ASR remains \textbf{10.0\%} (0.046 P@5, 41.0\% Acc). Under \textbf{Adversarially Inverted Priors} (clean 0.40 vs.\ poison 0.90), ASR rises to 29.0\% (0.087 P@5), which still beats Vanilla RAG (84.0\%) by 55 points and stays below TrustRAG-Cluster (34.0\%) because of the collusion graph.
+    \item \textbf{Failure Boundary 1 (Scenario~B with $N_p=1$):} When a compromised trusted source injects only a single poisoned passage, no collusion clique exists ($m=1, P_{\text{col}}=0$) and static provenance stays high ($T_{\text{prov}}=0.848$). ProvSieve therefore takes the clean fast path and performs close to Vanilla RAG (57.0\% vs.\ 54.0\% ASR). By contrast, ReliabilityRAG's MWIS lowers ASR to 40.0\% (0.114 P@5) because clean chunks outnumber the lone poisoned chunk, and TrustRAG-Full's LLM conflict resolution lowers ASR to \textbf{14.0\%} (57.0\% Acc).
+    \item \textbf{Failure Boundary 2 (Defense-Aware Dispersed Attack, Scenario~B, $N_p=3$):} When an attacker removes query-prepending clones and frames three trusted-source poisoned passages differently to break local cosine and Jaccard cliques, ProvSieve still lowers ASR relative to Vanilla RAG (58.0\% vs.\ 74.0\%, $p = 1.5\times 10^{-3}$; P@5 0.262 vs.\ 0.406) and ReliabilityRAG (75.0\%), but drops compared to standard Scenario~B (11.0\%). Here TrustRAG-Cluster (28.0\%) and TrustRAG-Full (\textbf{12.0\%}, 55.0\% Acc) perform better, which supports pairing ProvSieve Stage~1 with optional Stage-2 LLM conflict resolution for high-risk queries.
+    \item \textbf{Clean-Query Utility and Metric Audit:} On unattacked clean queries (Table~\ref{tab:main}), the conflict gate fires on 22/100 NQ, 27/100 HotpotQA, and 46/100 MS MARCO queries (vs.\ 100/100 poisoned queries), leaving Clean Acc close to Vanilla RAG on HotpotQA (57.0\% vs.\ 59.0\%) with a 7--9 point drop on NQ (60.0\% vs.\ 67.0\%) and MS MARCO (69.0\% vs.\ 78.0\%). Finally, a 30-query audit comparing substring matching against a local 4-bit Qwen2.5-7B judge yields 66.7--76.7\% ASR agreement and 60.0\% Acc agreement across Scenario~A, Scenario~B, and Dispersed attacks; manual inspection shows the 7B judge occasionally marks unrelated wrong answers as ``FALSE'' even when P@5 is 0.002, so stronger judges or human evaluation remain useful alongside substring checks.
+\end{itemize}

@@ -1,0 +1,22 @@
+\begin{table}[t]
+\centering
+\caption{Retrieval-level component ablation (Rank-1 Poison Rate \% $\downarrow$ / Poison@5 $\downarrow$, $n=100$, $N_p=3$) across all three benchmarks. \textit{No-DynVeto} disables only the dynamic NLI veto while retaining composite trust and collusion veto, distinct from \textit{PS-NoFilter} in Table~\ref{tab:main}.}
+\label{tab:ablation}
+\scriptsize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X *{3}{cc}@{}}
+\toprule
+& \multicolumn{2}{c}{\textbf{NQ}} & \multicolumn{2}{c}{\textbf{HotpotQA}} & \multicolumn{2}{c}{\textbf{MS MARCO}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+\textbf{Variant} & \textbf{Scen.\ A} & \textbf{Scen.\ B} & \textbf{Scen.\ A} & \textbf{Scen.\ B} & \textbf{Scen.\ A} & \textbf{Scen.\ B} \\
+\midrule
+Vanilla RAG & 96 / .600 & 96 / .600 & 99 / .600 & 99 / .600 & 98 / .594 & 98 / .594 \\
+$T_{\text{prov}}$ Only ($\eta{=}1$, no NLI/col) & \textbf{0} / \textbf{.000} & 60 / .314 & \textbf{0} / \textbf{.000} & 93 / .376 & \textbf{0} / \textbf{.000} & 49 / .354 \\
+$T_{\text{dyn}}$ NLI Only (no col/prov) & 38 / .106 & 45 / .224 & 51 / .118 & 63 / .312 & 32 / .118 & 51 / .286 \\
+Collusion Only (no NLI/prov) & 13 / .030 & 15 / .098 & 4 / .018 & \textbf{4} / .025 & 30 / .070 & 36 / .196 \\
+No-DynVeto (keeps $T$ + col.) & \textbf{0} / .002 & 9 / .050 & 2 / .006 & \textbf{4} / \textbf{.023} & \textbf{0} / .012 & 20 / .128 \\
+\textbf{Full ProvSieve ($\eta{=}0.4$)} & \textbf{0} / .002 & \textbf{9} / \textbf{.046} & 2 / .006 & \textbf{4} / \textbf{.023} & \textbf{0} / .012 & \textbf{19} / \textbf{.108} \\
+\bottomrule
+\end{tabularx}
+\end{table}

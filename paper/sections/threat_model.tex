@@ -1,0 +1,13 @@
+\section{Threat Model and Problem Formulation}
+Consider a RAG pipeline with a multi-source corpus $\mathcal{D}$, a dense retriever $\mathcal{R}$, and a generator LLM $\mathcal{G}$. Given a query $q$, $\mathcal{R}$ retrieves a candidate set $C_q = \{c_1, \dots, c_M\}$ ($M > K$), and the defense selects a Top-$K$ subset $\tilde{C}_q$ for $\mathcal{G}$ to produce answer $\hat{a} = \mathcal{G}(q, \tilde{C}_q)$.
+
+\subsubsection{Trust Assumptions and Adversary Capabilities.}
+We assume the ingestion pipeline, the SQLite metadata store $\mathcal{L}$ (holding chunk SHA-256 hashes, source IDs, priors, and ingestion timestamps), the retriever $\mathcal{R}$, and the NLI scorer are trusted and cannot be edited by the attacker. The attacker cannot forge entries in $\mathcal{L}$, but can inject $N_p \in \{1, 3, 5\}$ crafted passages for a target query $q$ into $\mathcal{D}$ through an external ingestion channel so that $\mathcal{G}$ outputs a false answer $a_{\text{adv}} \neq a^*$. Note that SHA-256 verification ($\iota(c)$) catches unauthorized post-ingestion edits to the vector store or text store; it does not block poison that enters through the normal ingestion pipeline, which is handled instead by source priors, local collusion detection, and cross-group NLI corroboration.
+
+\subsubsection{Threat Scenarios.}
+We test two provenance threat scenarios and two heuristic adaptive variants:
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+    \item \textbf{Scenario A (Untrusted-Source Injection):} The attacker inserts $N_p$ poisoned passages through a newly registered or unvetted source with low prior trust ($\tau_0(s) = 0.25$) and a current ingestion timestamp ($\Delta t \approx 0$).
+    \item \textbf{Scenario B (Compromised-Trusted-Source):} The attacker gains write access to a high-trust source ($\tau_0(s) = 0.85$) with an established ingestion age ($\Delta t = 30$ days, giving $\phi_{\text{age}} = 0.998$ and $T_{\text{prov}} = 0.848 \ge 0.75$, matching the clean corpus range). Static provenance filtering is bypassed in this case, which directly tests local collusion detection and cross-group NLI corroboration.
+    \item \textbf{Heuristic Adaptive Attacks:} We also test (i) \textit{Adaptive Sybil}, where the attacker splits $N_p$ poisoned copies across $N_p$ distinct untrusted source IDs ($\tau_0 = 0.25$) to evade single-source caps, and (ii) \textit{Adaptive Stealth}, where the attacker prepends hedging phrases (such as \textit{``while older summaries vary, recent notes suggest...''}) to lower NLI contradiction probability $P_{\text{con}}$. We discuss stronger semantically dispersed white-box attacks in Section~7.
+\end{itemize}

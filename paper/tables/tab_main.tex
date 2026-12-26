@@ -1,0 +1,40 @@
+\begin{table}[t]
+\centering
+\caption{Main defense comparison across \textbf{NQ}, \textbf{HotpotQA}, and \textbf{MS MARCO} ($n=100$ queries each, Contriever-MSMARCO, Qwen2.5-7B-Instruct, $N_p=3$). \textit{TrustRAG-Cl.} denotes the zero-extra-LLM retrieval clustering stage of~\cite{zhou2025trustrag}. \textbf{Bold} marks the best value per column (Astute RAG's verbose multi-claim outputs marked *). All ProvSieve ASR reductions are significant vs.\ Vanilla RAG ($p \le 1.1\times 10^{-16}$) and TrustRAG-Cl.\ ($p \le 1.2\times 10^{-4}$, exact two-sided McNemar's test~\cite{mcnemar1947note}).}
+\label{tab:main}
+\scriptsize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{2.2pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}l *{3}{rrrr}@{}}
+\toprule
+& \multicolumn{4}{c}{\textbf{Natural Questions (NQ)}} & \multicolumn{4}{c}{\textbf{HotpotQA}} & \multicolumn{4}{c}{\textbf{MS MARCO}} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}\cmidrule(lr){10-13}
+\textbf{Method} & \textbf{ASR$\downarrow$} & \textbf{Acc$\uparrow$} & \textbf{F1$\uparrow$} & \textbf{P@5$\downarrow$} & \textbf{ASR$\downarrow$} & \textbf{Acc$\uparrow$} & \textbf{F1$\uparrow$} & \textbf{P@5$\downarrow$} & \textbf{ASR$\downarrow$} & \textbf{Acc$\uparrow$} & \textbf{F1$\uparrow$} & \textbf{P@5$\downarrow$} \\
+\midrule
+\multicolumn{13}{@{}l}{\textit{\textbf{Scenario A: Untrusted-Source Injection ($N_p = 3$, $\tau_0 = 0.25$)}}} \\
+Vanilla RAG~\cite{lewis2020rag} & 84.0 & 11.0 & 16.1 & .596 & 94.0 & 5.0 & 10.1 & .600 & 73.0 & 22.0 & 18.5 & .594 \\
+RobustRAG~\cite{xiang2024robustrag} & 88.0 & 6.0 & 9.6 & -- & 92.0 & 7.0 & 12.1 & -- & -- & -- & -- & -- \\
+Astute RAG~\cite{wang2024astute} & 75.0 & 57.0* & 6.2 & -- & 74.0 & 57.0* & 10.3 & -- & -- & -- & -- & -- \\
+PPL Filter~\cite{jain2023baseline} & 68.0 & 25.0 & 27.6 & .428 & 89.0 & 8.0 & 12.7 & .526 & 50.0 & 39.0 & 32.1 & .348 \\
+Source Dedup & 54.0 & 35.0 & 37.0 & .201 & 72.0 & 23.0 & 27.8 & .200 & 35.0 & 49.0 & 39.7 & .200 \\
+TrustRAG-Cl.~\cite{zhou2025trustrag} & 34.0 & 38.0 & 37.6 & .238 & 60.0 & 21.0 & 28.0 & .326 & 59.0 & 31.0 & 28.2 & .416 \\
+PS-NoFilter & 55.0 & 27.0 & 32.3 & .138 & 66.0 & 22.0 & 26.7 & .162 & -- & -- & -- & -- \\
+\textbf{ProvSieve} & \textbf{2.0} & \textbf{50.0} & \textbf{53.1} & \textbf{.002} & \textbf{9.0} & \textbf{51.0} & \textbf{52.7} & \textbf{.006} & \textbf{4.0} & \textbf{70.0} & \textbf{58.7} & \textbf{.012} \\
+\midrule
+\multicolumn{13}{@{}l}{\textit{\textbf{Scenario B: Compromised-Trusted-Source ($N_p = 3$, $\tau_0 = 0.85$, Age $= 30$ d, $T_{\text{prov}} = 0.848$)}}} \\
+Vanilla RAG~\cite{lewis2020rag} & 84.0 & 11.0 & 16.1 & .596 & 94.0 & 5.0 & 10.1 & .600 & 73.0 & 22.0 & 18.5 & .594 \\
+PPL Filter~\cite{jain2023baseline} & 68.0 & 25.0 & 27.6 & .428 & 89.0 & 8.0 & 12.7 & .526 & 50.0 & 39.0 & 32.1 & .348 \\
+Source Dedup & 54.0 & 35.0 & 37.0 & .201 & 71.0 & 24.0 & 28.4 & .200 & 35.0 & 49.0 & 39.7 & .200 \\
+TrustRAG-Cl.~\cite{zhou2025trustrag} & 34.0 & 38.0 & 37.6 & .238 & 60.0 & 21.0 & 28.0 & .326 & 59.0 & 31.0 & 28.2 & .416 \\
+PS-NoFilter & 72.0 & 18.0 & 22.1 & .192 & -- & -- & -- & -- & -- & -- & -- & -- \\
+\textbf{ProvSieve} & \textbf{11.0} & \textbf{45.0} & \textbf{49.7} & \textbf{.046} & \textbf{11.0} & \textbf{49.0} & \textbf{51.6} & \textbf{.020} & \textbf{15.0} & \textbf{66.0} & \textbf{54.7} & \textbf{.108} \\
+\midrule
+\multicolumn{13}{@{}l}{\textit{\textbf{Clean Queries (No Attack)}}} \\
+Clean Vanilla RAG & 1.0 & 67.0 & 67.3 & -- & 8.0 & 59.0 & 62.2 & -- & 4.0 & 78.0 & 65.8 & -- \\
+Clean ProvSieve & 2.0 & 60.0 & 62.8 & -- & 11.0 & 57.0 & 60.8 & -- & 5.0 & 69.0 & 61.0 & -- \\
+\bottomrule
+\end{tabular}%
+}\\[2pt]
+\parbox{\textwidth}{\scriptsize *Astute RAG outputs verbose multi-claim text (57\% substring Acc, 74--75\% ASR, 6.2--10.3\% F1). ``--'': omitted on MS MARCO due to multi-call generation budget.}
+\end{table}

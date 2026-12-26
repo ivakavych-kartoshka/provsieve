@@ -14,17 +14,17 @@ api_keys.*
 #    (Bản thảo đề cương, ý tưởng & bài báo chưa công bố)
 # ============================================================
 docs/
-paper/
-*.pdf
-*.aux
-*.log
-*.out
-*.toc
-*.bbl
-*.blg
-*.fls
-*.fdb_latexmk
-*.synctex.gz
+# paper/
+# *.pdf
+# *.aux
+# *.log
+# *.out
+# *.toc
+# *.bbl
+# *.blg
+# *.fls
+# *.fdb_latexmk
+# *.synctex.gz
 
 # ============================================================
 # 3. Large Datasets, Caches, SQLite DBs & Intermediate Outputs

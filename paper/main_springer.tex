@@ -1,0 +1,114 @@
+% !TEX program = pdflatex
+% =============================================================================
+% ProvSieve - Official Springer LNCS Manuscript (Modular Structure)
+% =============================================================================
+\documentclass[runningheads]{llncs}
+
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[nocaptions]{vntex}
+
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage[table]{xcolor}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, backgrounds, shadows, calc}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{orcidlink}
+
+\renewcommand{\topfraction}{1.0}
+\renewcommand{\bottomfraction}{1.0}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.9}
+\setcounter{totalnumber}{6}
+\setlength{\textfloatsep}{6pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{3pt}
+\setlength{\belowcaptionskip}{2pt}
+\setlength{\emergencystretch}{3em}
+
+\usepackage{etoolbox}
+\patchcmd{\thebibliography}{\small}{\scriptsize}{}{}
+\let\oldthebibliography\thebibliography
+\let\endoldthebibliography\endthebibliography
+\renewenvironment{thebibliography}[1]{%
+  \begin{oldthebibliography}{#1}%
+    \setlength{\itemsep}{0pt plus 0.1ex}%
+    \setlength{\parskip}{0pt}%
+}{%
+  \end{oldthebibliography}%
+}
+
+\definecolor{primaryblue}{RGB}{22, 72, 114}
+\definecolor{accentteal}{RGB}{18, 118, 128}
+\definecolor{warmorange}{RGB}{194, 88, 14}
+\definecolor{alertred}{RGB}{178, 44, 44}
+\definecolor{tealbg}{RGB}{238, 248, 248}
+\definecolor{bluebg}{RGB}{237, 243, 251}
+\definecolor{orangebg}{RGB}{255, 247, 237}
+\definecolor{tblhead}{RGB}{238, 243, 248}
+\definecolor{tblpg}{RGB}{228, 240, 250}
+\definecolor{tblsub}{RGB}{246, 248, 250}
+
+\begin{document}
+\linespread{0.93}\selectfont
+
+\title{ProvSieve: Collusion-Aware Cross-Group Verification for Poisoning-Resilient RAG}
+\titlerunning{ProvSieve: Collusion-Aware Cross-Group Verification for RAG}
+
+\author{
+  Pham Kha Vy\inst{1}\,\orcidlink{0009-0008-1958-3070} \and
+  Cao Hong Nga\inst{1}\textsuperscript{(*)}\,\orcidlink{0000-0003-0343-6523} \and
+  Jia-Ching Wang\inst{2}\textsuperscript{(*)}\,\orcidlink{0000-0003-0024-6732}
+}
+\authorrunning{P. K. Vy et al.}
+
+\institute{
+  FPT University, Can Tho Campus, Can Tho, Vietnam\\
+  \email{phamkhavycm2004@gmail.com}, \email{caohongnga@gmail.com}
+  \and
+  Department of Computer Science \& Information Engineering, National Central University, Taoyuan, Taiwan\\
+  \email{jcw@csie.ncu.edu.tw}\\
+  \textsuperscript{(*)} are the corresponding authors.
+}
+
+\maketitle
+
+\begin{abstract}
+Retrieval-Augmented Generation (RAG) allows Large Language Models (LLMs) to use external knowledge without retraining, yet open corpora expose RAG pipelines to \textit{corpus poisoning}. Inserting only 3--5 targeted passages per query can steer standard RAG outputs toward false answers with attack success rates (ASR) of 73--98\%. Existing defenses have clear limitations: perplexity filters miss fluent LLM-generated poison, generation-time defenses (RobustRAG, two-stage TrustRAG) add extra LLM calls and latency, and retrieval-only baselines (TrustRAG clustering, NLI-based ReliabilityRAG) struggle when multi-copy poison mixes with multi-topic clean passages. Conversely, static source reputation fails when a trusted source is compromised. To address these issues, we propose \textbf{ProvSieve}, a retrieval-stage defense that requires no fine-tuning or extra LLM calls. It combines chunk-level SHA-256 integrity checks and source priors ($T_{\text{prov}}$), a local semantic collusion graph ($P_{\text{col}}$) built from retriever embeddings, and collusion-discounted cross-group NLI corroboration ($\tilde{T}_{\text{dyn}}$) with conflict-gated dual-veto filtering. Evaluated on 100 targeted queries each across NQ, HotpotQA, and MS MARCO over two dense retrievers and three 4-bit open-source LLM families, ProvSieve lowers average ASR from 83.7\% to 5.0\% under untrusted-source injection (Scenario~A) and 12.3\% under compromised-trusted-source injection (Scenario~B), compared to 51.0\% for TrustRAG clustering ($p \le 9.1\times 10^{-4}$). On NQ, it also outperforms ReliabilityRAG (59--72\% ASR) and achieves lower Scenario~A ASR than two-stage TrustRAG-Full (2.0\% vs.\ 17.0\%, $p = 2.7\times 10^{-4}$) at 1.37$\times$ lower latency (4.06\,s vs.\ 5.57\,s/query), while remaining stable under matched and $\pm 0.25$ noisy priors. Remaining failure cases include single-passage ($N_p=1$) and semantically dispersed trusted-source attacks, along with a 2--9 point clean-accuracy drop.
+
+\keywords{Retrieval-Augmented Generation \and Corpus Poisoning \and Source Provenance \and Semantic Collusion Detection \and Trust-Aware Retrieval.}
+\end{abstract}
+
+\input{sections/introduction}
+\input{sections/related_work}
+\input{sections/threat_model}
+\input{sections/methodology}
+\input{sections/setup}
+\input{sections/results}
+\input{sections/discussion}
+\input{sections/conclusion}
+
+\begin{credits}
+\subsubsection{\discintname}
+The authors have no competing interests to declare that are relevant to the content of this article.
+\end{credits}
+
+\bibliographystyle{splncs04}
+\bibliography{references}
+
+\end{document}

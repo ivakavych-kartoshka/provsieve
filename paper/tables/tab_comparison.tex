@@ -1,0 +1,22 @@
+\begin{table}[t]
+\centering
+\caption{Comparison of defense signals and inference overhead across RAG corpus poisoning defenses.}
+\label{tab:comparison}
+\scriptsize
+\renewcommand{\arraystretch}{1.16}
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X ccccc@{}}
+\toprule
+\textbf{Defense} & \textbf{Stage} & \textbf{Source / Hash} & \textbf{Clustering} & \textbf{Consistency} & \textbf{Extra LLMs} \\
+\midrule
+Perplexity Filter~\cite{jain2023baseline} & Ret. & No & No & LM PPL & 0 \\
+RobustRAG~\cite{xiang2024robustrag} & Gen. & No & No & Majority vote & $K$ \\
+Astute RAG~\cite{wang2024astute} & Gen. & No & No & Int.\ vs.\ ext. & 1 \\
+TrustRAG (Full)~\cite{zhou2025trustrag} & Ret.+Gen. & No & Global $k{=}2$ & LLM assess. & 1--$K$ \\
+RA-RAG~\cite{hwang2025rarag} & Ret. & Est.\ prior & No & Cross-doc & 0 \\
+ReliabilityRAG~\cite{shen2025reliabilityrag} & Ret. & Rel.\ prior & No & NLI MIS & 0 \\
+RAGDefender~\cite{kim2025ragdefender} / RAGPart~\cite{pathmanathan2025ragpart} & Ret. & No & Density/Mask & No & 0 \\
+\textbf{ProvSieve (Ours)} & \textbf{Ret.} & \textbf{SHA-256+prior} & \textbf{Local clique} & \textbf{1-Grp NLI} & \textbf{0} \\
+\bottomrule
+\end{tabularx}
+\end{table}

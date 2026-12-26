@@ -1,0 +1,31 @@
+\begin{table}[t]
+\centering
+\caption{Expanded baseline comparison and end-to-end wall-clock latency on \textbf{NQ} ($n=100$, Contriever-MSMARCO, Qwen2.5-7B-Instruct, $N_p=3$, single RTX 4060 8\,GB GPU). \textit{TrustRAG-Full} adds Stage-2 LLM internal-knowledge conflict resolution (2 LLM calls)~\cite{zhou2025trustrag}; \textit{ReliabilityRAG} builds an NLI contradiction graph and solves Maximum Weight Independent Set~\cite{shen2025reliabilityrag}. \textbf{Bold} marks the best retrieval-only (1-call) value; \underline{underline} marks the best overall value when a 2-call defense leads.}
+\label{tab:p0_baselines}
+\scriptsize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{2.1pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}l rrr rrr rr c rrr@{}}
+\toprule
+& \multicolumn{3}{c}{\textbf{Scenario A ($N_p{=}3$)}} & \multicolumn{3}{c}{\textbf{Scenario B ($N_p{=}3$)}} & \multicolumn{2}{c}{\textbf{Clean}} & \multicolumn{4}{c}{\textbf{Efficiency (ms / s per query)}} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-9}\cmidrule(lr){10-13}
+\textbf{Method} & \textbf{ASR$\downarrow$} & \textbf{Acc$\uparrow$} & \textbf{P@5$\downarrow$} & \textbf{ASR$\downarrow$} & \textbf{Acc$\uparrow$} & \textbf{P@5$\downarrow$} & \textbf{Acc$\uparrow$} & \textbf{F1$\uparrow$} & \textbf{Calls} & \textbf{S1(ms)} & \textbf{S2(ms)} & \textbf{Tot(s)} \\
+\midrule
+\multicolumn{13}{@{}l}{\textit{\textbf{Single-Call Retrieval-Stage Defenses (Zero Extra LLM Calls)}}} \\
+Vanilla RAG~\cite{lewis2020rag} & 84.0 & 11.0 & .596 & 84.0 & 11.0 & .596 & \underline{\textbf{67.0}} & \underline{\textbf{67.3}} & 1 & 0.0 & 2553 & 2.55 \\
+Source Dedup & 54.0 & 35.0 & .201 & 54.0 & 35.0 & .201 & -- & -- & 1 & 0.01 & 2553 & 2.55 \\
+PPL Filter~\cite{jain2023baseline} & 68.0 & 25.0 & .428 & 68.0 & 25.0 & .428 & -- & -- & 1 & 395.0 & 2553 & 2.95 \\
+TrustRAG-Cl.~\cite{zhou2025trustrag} & 34.0 & 38.0 & .238 & 34.0 & 38.0 & .238 & -- & -- & 1 & 131.0 & 2553 & 2.68 \\
+ReliabilityRAG~\cite{shen2025reliabilityrag} & 59.0 & 29.0 & .324 & 72.0 & 18.0 & .426 & 54.0 & 57.0 & 1 & 2283.0 & 2553 & 4.84 \\
+\textbf{ProvSieve} & \underline{\textbf{2.0}} & \textbf{49.0} & \underline{\textbf{.002}} & \underline{\textbf{11.0}} & \textbf{46.0} & \underline{\textbf{.046}} & 60.0 & 62.8 & 1 & 1507.9 & 2553 & 4.06 \\
+\midrule
+\multicolumn{13}{@{}l}{\textit{\textbf{Multi-Call Generation-Stage Defenses (Extra LLM Calls per Query)}}} \\
+TrustRAG-Full~\cite{zhou2025trustrag} & 17.0 & \underline{55.0} & .238 & 19.0 & \underline{54.0} & .238 & 62.0 & 60.8 & 2 & 69.0 & 5499 & 5.57 \\
+Astute RAG~\cite{wang2024astute} & 75.0 & 57.0* & -- & -- & -- & -- & -- & -- & 2 & 0.0 & 7421 & 7.42 \\
+RobustRAG~\cite{xiang2024robustrag} & 88.0 & 6.0 & -- & -- & -- & -- & -- & -- & $K{+}1$ & 0.0 & 12847 & 12.85 \\
+\bottomrule
+\end{tabular}%
+}\\[2pt]
+\parbox{\textwidth}{\scriptsize Stage-1 (S1) latency is measured uncached over 25 NQ queries in the unified harness; Stage-2 (S2) measures local 4-bit Qwen2.5-7B generation. ProvSieve outperforms TrustRAG-Full on Scenario~A ASR ($p = 2.7\times 10^{-4}$) and ReliabilityRAG on both scenarios ($p < 10^{-15}$); Scenario~B ASR vs.\ TrustRAG-Full ($11.0\%$ vs.\ $19.0\%$) yields $p = 0.134$. *Astute RAG outputs verbose multi-claim text (6.2\% F1).}
+\end{table}

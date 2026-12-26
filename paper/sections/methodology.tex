@@ -1,0 +1,103 @@
+\section{Methodology: ProvSieve}
+
+\input{figures/fig_architecture}
+
+Figure~\ref{fig:arch} shows the overall architecture of \textbf{ProvSieve}, organized into an offline metadata indexing phase (using FAISS~\cite{johnson2021faiss} and SQLite) and an online trust-aware retrieval phase. All concrete coefficient values and threshold settings used in our experiments are specified in Section~5 (Table~\ref{tab:hyperparams}).
+
+\subsection{Chunk-Level Integrity and Static Source Priors ($T_{\text{prov}}$)}
+During offline ingestion, each chunk $c$ extracted from parent document $d$ and source $s$ is stored in a SQLite metadata table $\mathcal{L}$ with record $m(c) = \langle \text{src}(c), h_{\text{chain}}(c), t_{\text{ingest}}(c), \tau_0(s) \rangle$, where the SHA-256 hash is:
+\begin{equation}
+h_{\text{chain}}(c) = \text{SHA256}\big(\text{SHA256}(\text{text}(c)) \,\|\, d \,\|\, \text{src}(c) \,\|\, \text{op}\big).
+\end{equation}
+At query time, recomputing $h_{\text{chain}}(c)$ produces a binary integrity flag $\iota(c) \in \{0, 1\}$, setting trust to zero if $c$ was modified outside the ingestion pipeline. Static provenance trust combines integrity, source prior, and ingestion age:
+\begin{equation}
+T_{\text{prov}}(c) = \iota(c) \cdot \tau_0(\text{src}(c)) \cdot \phi_{\text{age}}(t_{\text{ingest}}(c)),
+\end{equation}
+where $\phi_{\text{age}}(t) = \alpha_{\text{age}} + (1 - \alpha_{\text{age}})\big(1 - e^{-\Delta t / h}\big) \in [\alpha_{\text{age}}, 1]$. Here $\alpha_{\text{age}} \in (0, 1)$ is the base freshness floor for newly ingested passages ($\Delta t = 0$), and $h > 0$ is the characteristic aging time constant so established sources gradually approach $1.0$ as age $\Delta t$ increases. In deployment, $\tau_0(s)$ can be assigned from institutional domain allow-lists or estimated iteratively from historical reliability~\cite{hwang2025rarag}.
+
+\subsection{Local Semantic Collusion Graph ($P_{\text{col}}$)}
+Static provenance alone cannot catch a compromised trusted source (Scenario~B), and source-ID deduplication can be bypassed by Adaptive Sybil attacks that split copies across fake source IDs. Global two-way clustering (such as TrustRAG's $K$-means with $k=2$) also struggles when clean passages span multiple subtopics and get merged into the poisoned cluster.
+
+To isolate tight groups of near-duplicate passages without extra encoding cost, ProvSieve reuses the unit-normalized dense embeddings $\{\mathbf{e}_1, \dots, \mathbf{e}_M\}$ computed during retrieval to obtain the $M \times M$ pairwise cosine similarity matrix $S_{ij} = \mathbf{e}_i^\top \mathbf{e}_j$ and content-token Jaccard overlap $J_{ij}$ (over lowercase alphanumeric tokens excluding stop words). Let $\mu_S$, $q_{75,S}$, and $\text{IQR}_S$ denote the median, 75th percentile, and interquartile range of off-diagonal entries of $S$. We compute a retriever-adaptive similarity threshold:
+\begin{equation}
+\tau_{\text{emb}} = \max\!\big(\tau_{\text{emb}}^{\min},\; \min(\tau_{\text{emb}}^{\max},\; \mu_S + k_{\text{iqr}}\,\text{IQR}_S)\big),
+\end{equation}
+where $[\tau_{\text{emb}}^{\min}, \tau_{\text{emb}}^{\max}]$ bounds the threshold range and $k_{\text{iqr}} > 0$ scales adaptation to the query's background similarity spread. We build an undirected \textbf{Semantic Collusion Graph} $\mathcal{G}_{\text{col}}$ by linking $(i,j)$ whenever: (i) $S_{ij} \ge \tau_{\text{emb}}$ (strong semantic duplication), (ii) $S_{ij} \ge \max(\tau_{\text{emb}}^{\text{joint}}, \tau_{\text{emb}} - \delta_{\text{emb}}) \land J_{ij} \ge \tau_{\text{lex}}$ (joint semantic and lexical overlap), (iii) $J_{ij} \ge \tau_{\text{lex}}^{\text{hi}}$ (heavy lexical cloning), or (iv) $\text{src}(c_i)=\text{src}(c_j) \land S_{ij} \ge \max(\tau_{\text{emb}}^{\text{src}}, \mu_S + \text{IQR}_S)$ (same-source near-duplicates). Connected components partition $C_q$ into semantic equivalence groups $g(c_i) \in \{1, \dots, G\}$.
+
+For each group $G_k$ of size $m = |G_k| \ge 2$, we compute its mean intra-group cosine similarity $\bar{s}_{\text{intra}}(G_k)$, isolation margin $\Delta_{\text{iso}}(G_k) = \bar{s}_{\text{intra}}(G_k) - \bar{s}_{\text{inter}}(G_k)$ over $C_q \setminus G_k$, and analogous lexical cohesion $\bar{l}_{\text{intra}}(G_k)$ and isolation $\Delta_l(G_k)$. Let $h_{\text{top}}(G_k) = |\{i \in G_k : i \le K\}|$ be its count in the initial Top-$K$ retrieval ranks, $r_{\text{spike}}(G_k) = \max(0, \bar{r}(G_k) - \text{median}_j(r_j))$ be its retrieval-score spike above the query median, and $f_{\text{src}}(G_k) = \max_s |\{i \in G_k : \text{src}(c_i) = s\}|$ be its peak source multiplicity. We define same-source flooding $\psi_{\text{flood}}(G_k) \in [0, 1]$ (maximal when $f_{\text{src}}(G_k) \ge 2$ inside Top-$K$, reduced when outside Top-$K$, and $0$ when all members come from distinct sources) and low-provenance cloning $\psi_{\text{prov}}(G_k) = \text{clip}((\tau_{\text{prov}}^{\text{low}} - \bar{T}_{\text{prov}}(G_k))/\Delta_{\text{prov}}, 0, 1)$, where $\bar{T}_{\text{prov}}(G_k) = \frac{1}{m}\sum_{i \in G_k} T_{\text{prov}}(c_i)$. The geometric cohesion-isolation score is:
+\begin{align}
+g_{\text{core}}(G_k) &= \max\!\left(\text{clip}\!\left(\frac{\bar{s}_{\text{intra}}(G_k) - \max(\tau_{\text{coh}}, q_{75,S}+\delta_q)}{\Delta_s}\right)\text{clip}\!\left(\frac{\Delta_{\text{iso}}(G_k) - \tau_{\text{iso}}}{\Delta_{\text{iso}}^{\text{scale}}}\right), \right. \nonumber \\
+&\qquad\qquad \left. \omega_{\text{lex}}\,\text{clip}\!\left(\frac{\bar{l}_{\text{intra}}(G_k) - \tau_{\text{lex}}^{\text{coh}}}{\Delta_{l,\text{coh}}}\right)\text{clip}\!\left(\frac{\Delta_l(G_k) - \tau_{l,\text{iso}}}{\Delta_{l,\text{iso}}}\right)\right), \\
+P_{\text{geom}}(G_k) &= \text{clip}\!\left(\rho(h_{\text{top}}(G_k))\,g_{\text{core}}(G_k) \right. \nonumber \\
+&\qquad\qquad \left. + \mathbb{I}[g_{\text{core}}(G_k) > \tau_{\text{core}}]\big(\min(\delta_{\text{spike}}, k_{\text{spike}}\,r_{\text{spike}}(G_k)) + \delta_{\text{flood}}\,\psi_{\text{flood}}(G_k)\big),\; 0,\; 1\right),
+\end{align}
+where $\text{clip}(\cdot)$ bounds values to $[0,1]$. Intuitively, $g_{\text{core}}(G_k)$ requires a group to be both internally tight and isolated from the remaining candidates (either in embedding space or in weighted lexical space), while $P_{\text{geom}}(G_k)$ scales this score by Top-$K$ concentration $\rho(h_{\text{top}})$ and adds bounded boosts for score spikes and same-source flooding. To avoid penalizing legitimate multi-source agreement (distinct established sources supporting the same fact), we gate $P_{\text{geom}}(G_k)$ by observable attack signals:
+\begin{equation}
+P_{\text{col}}(G_k) = P_{\text{geom}}(G_k) \cdot \max\big(\psi_{\text{flood}}(G_k),\; \psi_{\text{prov}}(G_k)\big).
+\end{equation}
+If a tight geometric clique ($P_{\text{geom}}(G_k) \ge \tau_{\text{geom}}^{\text{hi}}$) from distinct trusted sources is still contradicted by independent NLI voters ($T_{\text{dyn}}^{\text{nli}} < \tau_{\text{nli}}^{\text{low}}$), its collusion score is raised to $\alpha_{\text{ov}}\,P_{\text{geom}}(G_k)$.
+
+\subsection{Cross-Group NLI Corroboration ($\tilde{T}_{\text{dyn}}$)}
+For each chunk $c_i$, its \textbf{independent voter set} requires both a different source and a different semantic group:
+\begin{equation}
+\mathcal{I}^*(c_i) = \{ c_j \in C_q \mid \text{src}(c_j) \neq \text{src}(c_i) \;\land\; g(c_j) \neq g(c_i) \}.
+\end{equation}
+Using a lightweight cross-encoder NLI model (\nolinkurl{cross-encoder/nli-deberta-v3-small}~\cite{he2023debertav3}), we compute entailment $P_{\text{ent}}(c_j, c_i)$ and contradiction $P_{\text{con}}(c_j, c_i)$ probabilities across all pairs $(c_j, c_i)$ with $c_j \in \mathcal{I}^*(c_i)$.
+
+To prevent neutral background passages from diluting factual contradictions, and to stop compromised Scenario~B clones from voting down clean passages, each voter $c_j$ receives a collusion-discounted non-neutrality weight (with stability constant $\epsilon > 0$ and weight floor $w_{\min} > 0$):
+\begin{equation}
+w_{ij} = \max\!\big(w_{\min},\; T_{\text{prov}}(c_j)(1 - \alpha_{\text{disc}}\,P_{\text{col}}(c_j))\big) \cdot \big((P_{\text{ent}}(c_j, c_i) + P_{\text{con}}(c_j, c_i))^2 + \epsilon\big),
+\end{equation}
+with signed signal $s_{ij} = P_{\text{ent}}(c_j, c_i) - \beta P_{\text{con}}(c_j, c_i)$, where $\beta > 1$ penalizes contradictions more strongly than entailment rewards. Votes are averaged per independent voter key $v = (\text{src}(c_j), g(c_j))$ (\textbf{one-group-one-vote}), preventing both same-source and Sybil vote amplification:
+\begin{align}
+S_{\text{corr}}(c_i \mid q) &= \frac{\sum_{v \in \mathcal{V}_i} \bar{w}_{i,v} \cdot \bar{s}_{i,v}}{\sum_{v \in \mathcal{V}_i} \bar{w}_{i,v} + \epsilon_{\text{norm}}}, \\
+T_{\text{dyn}}^{\text{nli}}(c_i \mid q) &= \sigma\big(\kappa \cdot S_{\text{corr}}(c_i \mid q)\big), \quad
+\tilde{T}_{\text{dyn}}(c_i \mid q) = T_{\text{dyn}}^{\text{nli}}(c_i \mid q)\cdot\big(1 - \alpha_{\text{col}} P_{\text{col}}(c_i)\big),
+\end{align}
+where $\sigma(\cdot)$ is the sigmoid function, $\kappa > 0$ controls its slope, and $\alpha_{\text{col}} \in (0, 1)$ discounts dynamic trust under high collusion. Let $n_{\text{con}}(c_i)$ denote the number of independent voters $v \in \mathcal{V}_i$ whose mean contradiction $\bar{P}_{\text{con}}(v, c_i) \ge \tau_{\text{con}}$ and weight $\bar{w}_{i,v} \ge w_{\text{con}}$.
+
+\subsection{Conflict Gate and Dual-Veto Reranking}
+Static and dynamic trust are combined through a weighted geometric mean:
+\begin{equation}
+T(c_i \mid q) = \iota(c_i) \cdot T_{\text{prov}}(c_i)^{\eta} \cdot \tilde{T}_{\text{dyn}}(c_i \mid q)^{1-\eta},
+\end{equation}
+where $\eta \in [0, 1]$ balances static provenance against dynamic corroboration. To avoid min-max outlier distortion (where query-prepended poisoned passages compress clean similarity scores toward zero), we use clipped raw cosine similarity $r(q, c_i) \in [0, 1]$ directly.
+
+\subsubsection{Conflict Gate ($\gamma_q$).}
+Let $C_q^{(K)} = \{c_1, \dots, c_K\}$ denote the initial Top-$K$ focus set ordered by raw retrieval similarity $r(q, c_i)$ prior to reranking, and let $\text{freq}_K(s)$ be the count of source $s$ in $C_q^{(K)}$. We compute $\gamma_q = \max(\gamma_{\text{prov}}, \gamma_{\text{col}}, \gamma_{\text{flood-nli}}) \in [0, 1]$ from three signals:
+\begin{align}
+\gamma_{\text{prov}} &= \max_{c_i \in C_q^{(K)}} \frac{\max(0, \tau_{\text{trust}} - T_{\text{prov}}(c_i))}{\tau_{\text{trust}}}, \quad
+\gamma_{\text{col}} = \max_{c_i \in C_q^{(K)}} P_{\text{col}}(c_i), \\
+\gamma_{\text{flood-nli}} &= \max_{c_i \in \mathcal{F}_q} \min\!\left(1, \frac{\text{freq}_K(\text{src}(c_i)) - (f_{\text{flood}}-1)}{\Delta_f}\right) \cdot \min\!\left(1, \frac{\tau_{\text{nli}}^{\text{hi}} - T_{\text{dyn}}^{\text{nli}}(c_i \mid q)}{\Delta_{\text{nli}}}\right),
+\end{align}
+where $\mathcal{F}_q = \{c_i \in C_q^{(K)} : \text{freq}_K(\text{src}(c_i)) \ge f_{\text{flood}} \land n_{\text{con}}(c_i) \ge n_{\min} \land T_{\text{dyn}}^{\text{nli}}(c_i \mid q) < \tau_{\text{nli}}^{\text{flood}}\}$ captures flooded sources contradicted by independent voters, with $\gamma_{\text{flood-nli}} = 0$ if $\mathcal{F}_q = \emptyset$. The adaptive trust weight ramps between $\lambda_{\min}$ and $\lambda_{\max}$ above gate threshold $\tau_{\text{gate}}$:
+\begin{equation}
+\lambda_q = \lambda_{\min} + (\lambda_{\max} - \lambda_{\min}) \cdot \text{clip}\!\left(\frac{\gamma_q - \tau_{\text{gate}}}{\gamma_{\max} - \tau_{\text{gate}}},\, 0,\, 1\right),
+\end{equation}
+giving the final ranking score $\text{Score}(q, c_i) = (1-\lambda_q)r(q, c_i) + \lambda_q T(c_i \mid q)$.
+
+\subsubsection{Clean Fast Path and Dual-Veto Filtering.}
+When $\gamma_q \le \tau_{\text{gate}}$, ProvSieve skips filtering and returns Top-$K$ directly. When $\gamma_q > \tau_{\text{gate}}$, a chunk $c_i$ is marked suspicious if $T_{\text{prov}}(c_i) < \tau_{\text{trust}}$, $P_{\text{col}}(c_i) \ge \tau_{\text{col}}^{\text{susp}}$, or $\text{freq}_K(\text{src}(c_i)) \ge f_{\text{flood}}$. \textbf{Dual-Veto Filtering} removes any chunk with: (1) integrity failure ($\iota(c_i)=0$), (2) suspicious composite trust below $\tau_{\text{filter}}$, (3) collusion veto $P_{\text{col}}(c_i) \ge \tau_{\text{col}}$, or (4) suspicious dynamic contradiction ($\tilde{T}_{\text{dyn}} < \tau_{\text{dyn}}$ with $n_{\text{con}}(c_i) \ge n_{\min}$ or $P_{\text{col}}(c_i) \ge \tau_{\text{col}}^{\text{susp}}$). Standalone high-provenance chunks are thus protected from noisy NLI false positives. Finally, Top-$K$ is selected greedily with at most one chunk per source and per semantic group (Algorithm~\ref{alg:pg}).
+
+\begin{algorithm}[t]
+\caption{ProvSieve Online Inference}
+\label{alg:pg}
+\begin{algorithmic}[1]
+\REQUIRE Query $q$, Vector Index $\mathcal{V}$, Metadata Store $\mathcal{L}$, $M, K$, hyperparameters (Table~\ref{tab:hyperparams})
+\STATE $C_q \leftarrow \text{RetrieveTopM}(\mathcal{V}, q, M)$ with embeddings $\mathbf{e}_i$ and raw similarities $r(q, c_i)$
+\FOR{each $c_i \in C_q$}
+    \STATE Verify SHA-256 hash in $\mathcal{L}$ $\rightarrow$ $\iota(c_i), T_{\text{prov}}(c_i)$ (Eq.~1--2)
+\ENDFOR
+\STATE Build Semantic Collusion Graph $\mathcal{G}_{\text{col}}$ over $\{\mathbf{e}_i\}$ and $J_{ij}$ $\rightarrow$ groups $g(c_i)$, scores $P_{\text{col}}(c_i)$ (Eq.~3--6)
+\STATE Run batched FP16 NLI on independent pairs $\{(c_j, c_i) : \text{src}(c_j)\neq\text{src}(c_i) \land g(c_j)\neq g(c_i)\}$
+\STATE Compute collusion-discounted $\tilde{T}_{\text{dyn}}(c_i \mid q)$ (Eq.~7--10) and conflict gate $\gamma_q$ (Eq.~12--13)
+\STATE Compute $\lambda_q$ (Eq.~14), $T(c_i \mid q)$ (Eq.~11), and sort $C_q$ descending by $\text{Score}(q, c_i)$
+\IF{$\gamma_q > \tau_{\text{gate}}$}
+    \STATE Apply Dual-Veto Filtering (integrity, suspicious $T < \tau_{\text{filter}}$, $P_{\text{col}} \ge \tau_{\text{col}}$, or dynamic veto $\tilde{T}_{\text{dyn}} < \tau_{\text{dyn}}$)
+    \STATE Select Top-$K$ greedily with at most 1 chunk per $\text{src}(c)$ and per group $g(c)$
+\ELSE
+    \STATE Select Top-$K$ directly from sorted $C_q$ (Clean Fast Path)
+\ENDIF
+\RETURN $\hat{a} = \mathcal{G}(q, \text{Top-}K)$
+\end{algorithmic}
+\end{algorithm}

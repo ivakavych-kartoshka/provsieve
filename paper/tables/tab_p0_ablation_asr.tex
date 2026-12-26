@@ -1,0 +1,28 @@
+\begin{table}[t]
+\centering
+\caption{End-to-end leave-one-out component ablation on \textbf{NQ} ($n=100$, Contriever-MSMARCO, Qwen2.5-7B-Instruct, $N_p=3$) measured on downstream LLM generation (ASR, Acc, F1) and retrieval (P@5). Every component contributes measurably: removing static provenance raises Scenario~A ASR by 8 points, removing the collusion graph raises Scenario~B ASR by 38 points, removing NLI raises Scenario~B ASR by 7 points, removing dual-veto filtering raises ASR by 48--56 points, and removing the conflict gate lowers Clean Acc by 13 points.}
+\label{tab:p0_ablation_asr}
+\scriptsize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{3.0pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}l rrrr rrrr@{}}
+\toprule
+& \multicolumn{4}{c}{\textbf{Scenario A ($N_p = 3$)}} & \multicolumn{4}{c}{\textbf{Scenario B ($N_p = 3$)}} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+\textbf{Ablated Variant} & \textbf{ASR$\downarrow$} & \textbf{Acc$\uparrow$} & \textbf{F1$\uparrow$} & \textbf{P@5$\downarrow$} & \textbf{ASR$\downarrow$} & \textbf{Acc$\uparrow$} & \textbf{F1$\uparrow$} & \textbf{P@5$\downarrow$} \\
+\midrule
+\textbf{Full ProvSieve} & \textbf{2.0} & \textbf{49.0} & \textbf{52.8} & .002 & \textbf{11.0} & \textbf{46.0} & \textbf{49.9} & \textbf{.046} \\
+w/o Static Provenance ($\eta{=}0, T_{\text{prov}}{=}0.85$) & 10.0 & 43.0 & 47.9 & .044 & -- & -- & -- & -- \\
+w/o Local Collusion Graph ($P_{\text{col}}{=}0$) & 12.0 & 47.0 & 51.9 & .028 & 49.0 & 28.0 & 33.2 & .236 \\
+w/o Cross-Group NLI Corroboration & 3.0 & 47.0 & 51.6 & \textbf{.000} & 18.0 & 39.0 & 43.7 & .098 \\
+w/o Dual-Veto Filtering (reranking only) & 50.0 & 28.0 & 31.7 & .124 & 67.0 & 20.0 & 24.7 & .182 \\
+\midrule
+\multicolumn{9}{@{}l}{\textit{\textbf{Clean-Query Conflict Gate Ablation (Unattacked NQ, $n=100$)}}} \\
+\textbf{Full ProvSieve (with Gate $\gamma_q > 0.48$)} & \multicolumn{8}{c}{Clean Acc: \textbf{60.0\%} \;\textbar\; Clean F1: \textbf{62.8\%} \;\textbar\; ASR: 2.0\%} \\
+w/o Conflict Gate (always filter) & \multicolumn{8}{c}{Clean Acc: 47.0\% \;\textbar\; Clean F1: 50.8\% \;\textbar\; ASR: 2.0\%} \\
+\bottomrule
+\end{tabular}%
+}\\[2pt]
+\parbox{\textwidth}{\scriptsize ``--'': Scenario~B already equalizes poisoned provenance ($T_{\text{prov}}=0.848$) to the clean pool; matched, noisy, and inverted prior tests are reported in Table~\ref{tab:p0_stress}.}
+\end{table}

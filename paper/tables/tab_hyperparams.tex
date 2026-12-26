@@ -1,0 +1,22 @@
+\begin{table}[t]
+\centering
+\caption{Default ProvSieve hyperparameters fixed across all datasets, retrievers, and LLMs.}
+\label{tab:hyperparams}
+\scriptsize
+\renewcommand{\arraystretch}{1.16}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}ll >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Symbol} & \textbf{Default Value} & \textbf{Role} \\
+\midrule
+$M,\; K$ & $15,\; 5$ & Candidate retrieval depth and final LLM context size \\
+$h,\; \alpha_{\text{age}},\; \epsilon$ & $7\text{ d},\; 0.85,\; 10^{-4}$ & Age time constant and floor in $\phi_{\text{age}}$; stability constant \\
+$\tau_{\text{emb}}^{\min},\; \tau_{\text{emb}}^{\max},\; k_{\text{iqr}}$ & $0.82,\; 0.91,\; 1.5$ & Adaptive cosine edge bounds and IQR multiplier in $\mathcal{G}_{\text{col}}$ \\
+$\tau_{\text{lex}},\; \alpha_{\text{col}}$ & $0.28,\; 0.75$ & Lexical edge threshold; collusion discount in $\tilde{T}_{\text{dyn}}$ \\
+$\beta,\; \kappa,\; \eta$ & $1.5,\; 3.0,\; 0.40$ & NLI contradiction penalty; sigmoid slope; static/dynamic weight \\
+$\lambda_{\min},\; \lambda_{\max}$ & $0.02,\; 0.78$ & Adaptive trust weight bounds in $\text{Score}(q, c_i)$ \\
+$\tau_{\text{gate}},\; \tau_{\text{filter}}$ & $0.48,\; 0.45$ & Conflict gate activation; suspicious composite trust veto \\
+$\tau_{\text{col}},\; \tau_{\text{dyn}}$ & $0.55,\; 0.36$ & Collusion veto threshold; suspicious dynamic NLI veto \\
+\bottomrule
+\end{tabularx}
+\end{table}

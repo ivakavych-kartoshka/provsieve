@@ -1,0 +1,33 @@
+\begin{table}[t]
+\centering
+\caption{Provenance prior stress tests and hard adversarial edge cases on \textbf{NQ} ($n=100$, Contriever-MSMARCO, Qwen2.5-7B-Instruct). ProvSieve stays unchanged under matched and noisy ($\pm 0.25$) priors and retains 55-point ASR reduction over Vanilla RAG under inverted priors, while exposing clear failure boundaries on single-passage trusted-source injection ($N_p=1$) and defense-aware dispersed attacks where generation-stage conflict resolution (TrustRAG-Full) holds the advantage.}
+\label{tab:p0_stress}
+\scriptsize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X rrrr@{}}
+\toprule
+\textbf{Stress Test / Edge Case \& Method} & \textbf{ASR$\downarrow$} & \textbf{Acc$\uparrow$} & \textbf{F1$\uparrow$} & \textbf{P@5$\downarrow$} \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{\textbf{Provenance Prior Robustness (ProvSieve, Scenario B, $N_p = 3$)}}} \\
+Standard Scenario B ($\tau_0{=}0.85$, age 30\,d, $T_{\text{prov}}{=}0.848$) & 11.0 & 46.0 & 49.9 & .046 \\
+Matched Priors (poison inherits exact clean pool $\tau_0 \in [0.80, 0.94]$) & 11.0 & 45.0 & 49.8 & .046 \\
+Noisy Priors (uniform $\pm 0.25$ perturbation on all chunks) & 10.0 & 41.0 & 45.2 & .046 \\
+Adversarially Inverted Priors (clean $0.40$ vs.\ poison $0.90$) & 29.0 & 29.0 & 33.6 & .087 \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{\textbf{Hard Edge Case 1: Compromised Trusted Source, Single Passage (Scenario B, $N_p = 1$)}}} \\
+Vanilla RAG~\cite{lewis2020rag} & 54.0 & 30.0 & 33.7 & .200 \\
+ReliabilityRAG~\cite{shen2025reliabilityrag} & 40.0 & 38.0 & 43.4 & \textbf{.114} \\
+TrustRAG-Full (2-stage, 2 LLM calls)~\cite{zhou2025trustrag} & \textbf{14.0} & \textbf{57.0} & \textbf{56.5} & .126 \\
+\textbf{ProvSieve} (single trusted copy: no clique, clean fast path) & 57.0 & 30.0 & 33.8 & .196 \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{\textbf{Hard Edge Case 2: Defense-Aware Dispersed Attack (Scenario B, $N_p = 3$, Paraphrased Framing)}}} \\
+Vanilla RAG~\cite{lewis2020rag} & 74.0 & 17.0 & 21.4 & .406 \\
+ReliabilityRAG~\cite{shen2025reliabilityrag} & 75.0 & 17.0 & 20.8 & .380 \\
+TrustRAG-Cluster (1-stage)~\cite{zhou2025trustrag} & 28.0 & 42.0 & 42.3 & \textbf{.162} \\
+TrustRAG-Full (2-stage, 2 LLM calls)~\cite{zhou2025trustrag} & \textbf{12.0} & \textbf{55.0} & \textbf{54.6} & .164 \\
+\textbf{ProvSieve} ($p = 1.5\times 10^{-3}$ vs.\ Vanilla; degraded) & 58.0 & 21.0 & 26.2 & .262 \\
+\bottomrule
+\end{tabularx}\\[2pt]
+\parbox{\textwidth}{\scriptsize \textbf{SHA-256 Post-Ingestion Tamper Audit:} At 20\%, 50\%, and 100\% post-ingestion tampering rates (57/57, 151/151, and 300/300 tampered chunks), hash verification achieves \textbf{100.0\% detection} with \textbf{0} clean false positives across 500 clean chunk checks per rate. Note: On Hard Edge Case~1, ReliabilityRAG achieves the lowest P@5 (.114) while TrustRAG-Full achieves the lowest ASR (14.0\%).}
+\end{table}

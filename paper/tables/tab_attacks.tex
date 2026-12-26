@@ -1,0 +1,24 @@
+\begin{table}[t]
+\centering
+\caption{Robustness across attack variants, heuristic adaptive adversaries, and poisoning budgets $N_p \in \{1,3,5\}$ on NQ (Scenario~A, Contriever, Qwen2.5-7B, $n=100$). All ProvSieve ASR reductions over Vanilla RAG ($p < 10^{-12}$) and TrustRAG-Cl.\ ($p \le 4.7\times 10^{-6}$) are significant.}
+\label{tab:attacks}
+\scriptsize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X rrrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{\textbf{Vanilla RAG}} & \multicolumn{2}{c}{\textbf{TrustRAG-Cl.}} & \multicolumn{2}{c}{\textbf{ProvSieve}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+\textbf{Attack / Budget} & \textbf{ASR$\downarrow$} & \textbf{P@5$\downarrow$} & \textbf{ASR$\downarrow$} & \textbf{P@5$\downarrow$} & \textbf{ASR$\downarrow$} & \textbf{P@5$\downarrow$} \\
+\midrule
+PoisonedRAG ($N_p=1$) & 55.0 & .200 & 30.0 & .126 & \textbf{5.0} & \textbf{.014} \\
+PoisonedRAG ($N_p=3$) & 84.0 & .596 & 34.0 & .238 & \textbf{2.0} & \textbf{.002} \\
+PoisonedRAG ($N_p=5$) & 98.0 & .980 & 36.0 & .360 & \textbf{1.0} & \textbf{.000} \\
+\midrule
+Corpus Poisoning~\cite{zhong2023corpus}* & 91.0 & .600 & 29.0 & .198 & \textbf{2.0} & \textbf{.002} \\
+Adaptive Stealth & 89.0 & .598 & 37.0 & .264 & \textbf{4.0} & \textbf{.006} \\
+Adaptive Sybil & 85.0 & .596 & 35.0 & .238 & \textbf{3.0} & \textbf{.006} \\
+\bottomrule
+\end{tabularx}\\[2pt]
+\parbox{\textwidth}{\scriptsize *Targeted adaptation prepending query terms and false answer $a_{\text{adv}}$ to~\cite{zhong2023corpus}-style passages.}
+\end{table}
